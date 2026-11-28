@@ -106,6 +106,7 @@ let libraryTargets: [Target] = [
     dependencies: [
       "SnapKit",
       "BoltBrowserUI",
+      "BoltLibraryUIResources",
       "BoltLookupUIResources",
       "BoltUIFoundation",
       "BoltModuleExports",
