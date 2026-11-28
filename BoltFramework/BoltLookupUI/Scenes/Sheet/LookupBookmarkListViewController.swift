@@ -18,6 +18,7 @@ import UIKit
 
 import Overture
 
+import BoltLibraryUIResources
 import BoltModuleExports
 import BoltRxSwift
 import BoltServices
@@ -32,6 +33,18 @@ final class LookupBookmarkListViewController: UITableViewController, HasDisposeB
   private let viewModel: LookupBookmarkListViewModel
 
   private let docsetIcon: UIImage?
+
+  private lazy var contentUnavailableView = BoltContentUnavailableUIView(
+    configuration: BoltContentUnavailableViewConfiguration(
+      image: BoltImageResource(named: "overview-icons/bookmark", in: .boltLibraryUI).platformImage!,
+      imageSize: CGSize(width: 142, height: 142),
+      message: "Lookup-BookmarkList-emptyTitle".boltLocalized,
+      shouldDisplayIndicator: false,
+      showsMessage: true,
+      showsDetailButton: false,
+      showsRetryButton: false
+    )
+  )
 
   lazy var bookmarkButtonItem = UIBarButtonItem(
     image: UIImage(systemName: "bookmark"),
@@ -61,8 +74,9 @@ final class LookupBookmarkListViewController: UITableViewController, HasDisposeB
     bookmarkButtonItem.isEnabled = viewModel.canToggleBookmark
 
     viewModel.bookmarks
-      .drive(with: self) { owner, _ in
+      .drive(with: self) { owner, bookmarks in
         owner.tableView.reloadData()
+        owner.tableView.backgroundView = bookmarks.isEmpty ? owner.contentUnavailableView : nil
       }
       .disposed(by: disposeBag)
 
