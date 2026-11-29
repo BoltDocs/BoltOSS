@@ -19,6 +19,7 @@ import UIKit
 import Overture
 
 import BoltLibraryUIResources
+import BoltLocalizations
 import BoltModuleExports
 import BoltRxSwift
 import BoltServices
@@ -122,6 +123,25 @@ final class LookupBookmarkListViewController: UITableViewController, HasDisposeB
   override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
     onSelectPage?(viewModel.bookmarksValue[indexPath.row].path)
     dismiss(animated: true)
+  }
+
+  override func tableView(
+    _ tableView: UITableView,
+    trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
+  ) -> UISwipeActionsConfiguration? {
+    let bookmark = viewModel.bookmarksValue[indexPath.row]
+    let deleteAction = UIContextualAction(
+      style: .destructive,
+      title: UIKitLocalizations.delete
+    ) { [weak self] _, _, completion in
+      guard let self else {
+        completion(false)
+        return
+      }
+      let deleted = viewModel.deleteBookmark(bookmark)
+      completion(deleted)
+    }
+    return UISwipeActionsConfiguration(actions: [deleteAction])
   }
 
 }
