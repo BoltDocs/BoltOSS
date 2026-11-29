@@ -133,6 +133,7 @@ final class LibraryDocsetsManagerImp: LibraryDocsetsManager, LoggerProvider {
     if entry.isTrackedAsLatest {
       let outdatedRecords = installedRecords.filter { record in
         return
+          record.installedAsLatestVersion &&
           record.repository == entry.feed.repository &&
           record.name == entry.feed.id &&
           record.version.rawValue != entry.version
