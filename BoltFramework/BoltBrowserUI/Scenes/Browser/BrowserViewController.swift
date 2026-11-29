@@ -40,6 +40,8 @@ public final class BrowserViewController: UIViewController, HasDisposeBag {
   private var browserView: BrowserView!
   private var progressView: UIProgressView!
 
+  private var browserViewDisposeBag = DisposeBag()
+
   private let sceneState: SceneState
 
   private var docset: Docset?
@@ -120,6 +122,7 @@ public final class BrowserViewController: UIViewController, HasDisposeBag {
     enablesJavaScript: Bool,
     isAppleAPIDocset: Bool
   ) {
+    browserViewDisposeBag = DisposeBag()
     browserView?.removeFromSuperview()
 
     let initialPage = Self.webContent(forInitialPage: initialPage)
@@ -132,45 +135,45 @@ public final class BrowserViewController: UIViewController, HasDisposeBag {
 
     browserView.title
       .drive(titleRelay)
-      .disposed(by: disposeBag)
+      .disposed(by: browserViewDisposeBag)
 
     browserView.currentURLDriver
       .drive(currentURLRelay)
-      .disposed(by: disposeBag)
+      .disposed(by: browserViewDisposeBag)
 
     browserView.canGoBack
       .drive(canGoBackRelay)
-      .disposed(by: disposeBag)
+      .disposed(by: browserViewDisposeBag)
 
     browserView.canGoForward
       .drive(canGoForwardRelay)
-      .disposed(by: disposeBag)
+      .disposed(by: browserViewDisposeBag)
 
     sceneState.docPageLoadURL
       .emit(to: browserView.url)
-      .disposed(by: browserView.disposeBag)
+      .disposed(by: browserViewDisposeBag)
 
     browserView.estimatedProgress
       .map { Float($0) }
       .drive(progressView.rx.progress)
-      .disposed(by: browserView.disposeBag)
+      .disposed(by: browserViewDisposeBag)
 
     browserView.estimatedProgress
       .map { $0 == 1.0 }
       .drive(progressView.rx.isHidden)
-      .disposed(by: browserView.disposeBag)
+      .disposed(by: browserViewDisposeBag)
 
     browserView.findInPageCurrentIndex
       .emit(with: self) { owner, currentIndex in
         owner.sceneState.dispatch(action: .updateFindInPageCurrentIndex(currentIndex))
       }
-      .disposed(by: browserView.disposeBag)
+      .disposed(by: browserViewDisposeBag)
 
     browserView.findInPageTotalResults
       .emit(with: self) { owner, totalResults in
         owner.sceneState.dispatch(action: .updateFindInPageTotalResults(totalResults))
       }
-      .disposed(by: browserView.disposeBag)
+      .disposed(by: browserViewDisposeBag)
 
     view.insertSubview(browserView, belowSubview: progressView)
     browserView.snp.makeConstraints { make in

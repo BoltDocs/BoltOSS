@@ -29,7 +29,7 @@ import BoltServices
 import BoltTypes
 import BoltUtils
 
-final class BrowserView: UIView, LoggerProvider, HasDisposeBag {
+final class BrowserView: UIView, LoggerProvider {
 
   lazy var url: Binder<URL> = {
     Binder<URL>(webView) { target, url in
