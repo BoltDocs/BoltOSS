@@ -32,13 +32,17 @@ struct NetworkingImpl: Networking {
   private let session: Session = {
     let sessionConfiguration = URLSessionConfiguration.default
     sessionConfiguration.urlCredentialStorage = nil
+    sessionConfiguration.requestCachePolicy = .reloadIgnoringLocalCacheData
     return Session(configuration: sessionConfiguration)
   }()
 
   func fetchEntries(atURL url: URLConvertible) async throws -> XML.Accessor {
-    let dataTask = session.request(url, method: .get)
-      .validate()
-      .serializingData()
+    // swiftlint:disable:next trailing_closure
+    let dataTask = session.request(url, method: .get, requestModifier: {
+      $0.cachePolicy = .reloadRevalidatingCacheData
+    })
+    .validate()
+    .serializingData()
 
     let dataResponse = await dataTask.response
 
