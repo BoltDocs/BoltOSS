@@ -26,7 +26,7 @@ import BoltRxSwift
 import BoltServices
 import BoltUtils
 
-final class LookupBookmarkListViewModel: HasDisposeBag {
+final class LookupBookmarkListViewModel: HasDisposeBag, LoggerProvider {
 
   @Injected(\.libraryDatabase)
   private var libraryDatabase: LibraryDatabase
@@ -62,6 +62,20 @@ final class LookupBookmarkListViewModel: HasDisposeBag {
       .asDriver()
       .drive(bookmarksRelay)
       .disposed(by: disposeBag)
+  }
+
+  @discardableResult
+  func deleteBookmark(_ bookmark: Bookmark) -> Bool {
+    guard let rowID = bookmark.rowID else {
+      return false
+    }
+    do {
+      try libraryDatabase.deleteBookmark(byRowID: rowID)
+      return true
+    } catch {
+      Self.logger.error("Failed to delete bookmark: \(error.localizedDescription)")
+      return false
+    }
   }
 
 }
