@@ -37,42 +37,42 @@ struct DocsetFileURLSchemeTests {
     let url = try #require(DocsetFileURLScheme(docsetUUID: docsetUUID, path: path).url)
     #expect(url.absoluteString == "bolt-doc-file://\(docsetUUID)\(expectedPath)")
     #expect(url.scheme == "bolt-doc-file")
-    #expect(url.host == docsetUUID)
-    #expect(url.fragment == nil)
+    #expect(url.host(percentEncoded: false) == docsetUUID)
+    #expect(url.fragment(percentEncoded: false) == nil)
   }
 
   @Test func urlWithFragment() throws {
     let url = try #require(DocsetFileURLScheme(docsetUUID: docsetUUID, path: "index.html#section").url)
     #expect(url.absoluteString == "bolt-doc-file://\(docsetUUID)/index.html#section")
-    #expect(url.path == "/index.html")
-    #expect(url.fragment == "section")
+    #expect(url.path(percentEncoded: false) == "/index.html")
+    #expect(url.fragment(percentEncoded: false) == "section")
   }
 
   @Test func urlWithEmptyFragment() throws {
     let url = try #require(DocsetFileURLScheme(docsetUUID: docsetUUID, path: "index.html#").url)
-    let fragment = try #require(url.fragment)
+    let fragment = try #require(url.fragment(percentEncoded: false))
     #expect(url.absoluteString == "bolt-doc-file://\(docsetUUID)/index.html#")
-    #expect(url.path == "/index.html")
+    #expect(url.path(percentEncoded: false) == "/index.html")
     #expect(fragment.isEmpty)
   }
 
   @Test func urlWithFragmentOnly() throws {
     let url = try #require(DocsetFileURLScheme(docsetUUID: docsetUUID, path: "#section").url)
     #expect(url.absoluteString == "bolt-doc-file://\(docsetUUID)/#section")
-    #expect(url.host == docsetUUID)
-    #expect(url.fragment == "section")
+    #expect(url.host(percentEncoded: false) == docsetUUID)
+    #expect(url.fragment(percentEncoded: false) == "section")
   }
 
   @Test func urlWithReservedCharactersInFragment() throws {
     let url = try #require(DocsetFileURLScheme(docsetUUID: docsetUUID, path: "index.html#//apple_ref/c/func/example").url)
-    #expect(url.path == "/index.html")
-    #expect(url.fragment == "//apple_ref/c/func/example")
+    #expect(url.path(percentEncoded: false) == "/index.html")
+    #expect(url.fragment(percentEncoded: false) == "//apple_ref/c/func/example")
   }
 
   @Test func urlPreservesPercentEncoding() throws {
     let url = try #require(DocsetFileURLScheme(docsetUUID: docsetUUID, path: "guide%20name.html#section%20one").url)
     #expect(url.absoluteString == "bolt-doc-file://\(docsetUUID)/guide%20name.html#section%20one")
-    #expect(url.path == "/guide name.html")
+    #expect(url.path(percentEncoded: false) == "/guide name.html")
     #expect(url.fragment(percentEncoded: true) == "section%20one")
     #expect(url.fragment(percentEncoded: false) == "section one")
   }

@@ -41,7 +41,7 @@ struct HomeListItemViewModel {
       switch queryResult {
       case let .docset(docset):
         return docset.iconImageForList
-      case let .broken(installation):
+      case .broken:
         let symbolName = "text.book.closed"
         if let uiImage = UIImage(systemName: symbolName) {
           return IdentifiableImage(image: uiImage, id: symbolName)
