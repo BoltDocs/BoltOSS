@@ -113,6 +113,7 @@ final class LookupBookmarkListViewController: UITableViewController, HasDisposeB
       } else {
         $0.image = docsetIcon
       }
+      $0.textProperties.numberOfLines = 1
       $0.imageProperties.reservedLayoutSize = CGSize(width: 30, height: 30)
     }
     cell.contentConfiguration = configuration
