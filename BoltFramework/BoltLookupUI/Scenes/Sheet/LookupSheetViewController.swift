@@ -19,6 +19,7 @@ import UIKit
 import BoltModuleExports
 import BoltTypes
 import BoltUIFoundation
+import BoltUtils
 
 import SnapKit
 
@@ -54,7 +55,9 @@ final class LookupSheetViewController: UIViewController {
   private lazy var segmentedControl: UISegmentedControl = {
     let control = UISegmentedControl()
     control.insertSegment(with: UIImage(systemName: "book"), at: 0, animated: false)
-    control.insertSegment(with: UIImage(systemName: "clock"), at: 1, animated: false)
+    if !RuntimeEnvironment.hidesUnfinishedFeatures {
+      control.insertSegment(with: UIImage(systemName: "clock"), at: 1, animated: false)
+    }
     control.selectedSegmentIndex = 0
     control.addTarget(self, action: #selector(selectedSegmentDidChange(_:)), for: .valueChanged)
     return control

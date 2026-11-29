@@ -89,6 +89,8 @@ extension LibraryDatabaseImp {
       }
     }
 
+    // ^^ 0.1.0-1 ^^
+
     migrator.registerMigration("Create Index on Order Index Column for Installations Table") { db in
       try db.create(indexOn: "docset-installations", columns: ["orderIndex"], options: .ifNotExists)
     }
@@ -126,6 +128,8 @@ extension LibraryDatabaseImp {
       }
       try db.execute(sql: #"UPDATE "docset-installations" SET displayName = name"#)
     }
+
+    // ^^ 1.0.1-22 ^^
 
     return migrator
   }
