@@ -76,6 +76,8 @@ let moduleTargets: [Target] = [
     swiftSettings: [
       .unsafeFlags(["-warn-soft-deprecated"]),
       .swiftLanguageMode(.v5),
+      // https://swiftpackageindex.com/groue/grdb.swift/v7.12.0/documentation/grdb/swiftconcurrency#Shorthand-Closure-Notation
+      .enableUpcomingFeature("InferSendableFromCaptures"),
     ]
   ),
   .target(
