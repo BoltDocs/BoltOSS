@@ -20,7 +20,7 @@ import Factory
 
 public protocol DocPageURLConverter: AnyObject {
 
-  func url(forPagePath pagePath: String, docsetUUID uuidString: String) -> URL?
+  func url(forEntryPath entryPath: String, docsetUUID uuidString: String) -> URL?
 
   func pagePath(forURL url: URL) -> String?
 
@@ -34,8 +34,8 @@ public extension Container {
 
 final class DocPageURLConverterImp: DocPageURLConverter {
 
-  func url(forPagePath pagePath: String, docsetUUID uuidString: String) -> URL? {
-    if let url = URL(string: pagePath), let scheme = url.scheme, !scheme.isEmpty {
+  func url(forEntryPath entryPath: String, docsetUUID uuidString: String) -> URL? {
+    if let url = URL(string: entryPath), let scheme = url.scheme, !scheme.isEmpty {
       if
         let dashAppleAPIScheme = DashAppleAPIURLScheme(url: url),
         let docPath = dashAppleAPIScheme.docPath,
@@ -48,7 +48,7 @@ final class DocPageURLConverterImp: DocPageURLConverter {
         ).url
       }
       return url
-    } else if let docsetFileURL = DocsetFileURLScheme(docsetUUID: uuidString, path: pagePath).url {
+    } else if let docsetFileURL = DocsetFileURLScheme(docsetUUID: uuidString, pathFragment: entryPath).url {
       return docsetFileURL
     }
     return nil

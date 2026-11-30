@@ -451,7 +451,7 @@ extension LookupContentViewController: LookupSheetViewControllerDelegate {
   func lookupSheetViewController(_ viewController: LookupSheetViewController, didSelectPageWithPath path: String) {
     if
       let docset = sceneState.currentDocsetValue,
-      let url = docPageURLConverter.url(forPagePath: path, docsetUUID: docset.uuidString)
+      let url = docPageURLConverter.url(forEntryPath: path, docsetUUID: docset.uuidString)
     {
       sceneState.dispatch(action: .docPageLoadURL(url))
     }

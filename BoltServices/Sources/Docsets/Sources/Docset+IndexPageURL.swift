@@ -34,7 +34,7 @@ public extension Docset {
       if path.isHTTPURL() {
         return URL(string: path)
       } else {
-        return Container.shared.docPageURLConverter().url(forPagePath: path, docsetUUID: uuidString)
+        return Container.shared.docPageURLConverter().url(forEntryPath: path, docsetUUID: uuidString)
       }
     }
     return nil
