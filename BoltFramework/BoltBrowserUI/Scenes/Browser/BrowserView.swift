@@ -123,7 +123,7 @@ final class BrowserView: UIView, LoggerProvider {
 
       $0.websiteDataStore = UserDefaults.standard.disablesPrivateBrowsing ? .default() : .nonPersistent()
       $0.defaultWebpagePreferences = pagePreferences
-      $0.setURLSchemeHandler(TarixURLSchemeHandler(), forURLScheme: DocsetFileURLScheme.scheme)
+      $0.setURLSchemeHandler(DocsetFileURLSchemeHandler(), forURLScheme: DocsetFileURLScheme.scheme)
       if isAppleAPIDocset {
         $0.setURLSchemeHandler(AppleDocURLSchemeHandler(), forURLScheme: AppleDocURLScheme.scheme)
       }

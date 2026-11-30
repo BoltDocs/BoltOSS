@@ -40,7 +40,7 @@ let libraryTargets: [Target] = [
       "BoltUIFoundation",
     ],
     path: "./BoltBrowserUI",
-    exclude: ["Assets", "Bundle+BoltBrowserUI.swift"],
+    exclude: ["Assets", "Bundle+BoltBrowserUI.swift", "Tests"],
     swiftSettings: [
       .unsafeFlags(["-warn-soft-deprecated"]),
       .swiftLanguageMode(.v5),
@@ -49,6 +49,7 @@ let libraryTargets: [Target] = [
   .target(
     name: "BoltBrowserUIResources",
     path: "./BoltBrowserUI",
+    exclude: ["Tests"],
     sources: ["Bundle+BoltBrowserUI.swift"],
     resources: [
       .copy("./Assets/."),
@@ -186,6 +187,24 @@ let libraryTargets: [Target] = [
 ]
 
 let testTargets: [Target] = [
+  .testTarget(
+    name: "BoltBrowserUITests",
+    dependencies: [
+      "BoltBrowserUI",
+      "BoltBrowserUITestResources",
+      "BoltServices",
+      .product(name: "BoltUtils", package: "BoltUtils"),
+    ],
+    path: "./BoltBrowserUI/Tests",
+    exclude: ["Bundle+BoltBrowserUITests.swift", "TestResources"],
+    swiftSettings: [.unsafeFlags(["-warn-soft-deprecated"])]
+  ),
+  .target(
+    name: "BoltBrowserUITestResources",
+    path: "./BoltBrowserUI/Tests",
+    sources: ["Bundle+BoltBrowserUITests.swift"],
+    resources: [.copy("./TestResources")]
+  ),
   .testTarget(
     name: "BoltLibraryUITests",
     dependencies: ["BoltLibraryUI", "BoltServices"],

@@ -23,9 +23,9 @@ import BoltUtils
 
 // - SeeAlso: https://stackoverflow.com/questions/69216563/how-to-enable-wkurlschemehandler-to-do-work-off-main-thread
 
-public class TarixURLSchemeHandler: BaseURLSchemeHandler<DocsetFileURLScheme> {
+public class DocsetFileURLSchemeHandler: BaseURLSchemeHandler<DocsetFileURLScheme> {
 
-  static let queue = DispatchQueue(label: "app.BoltDocs.Bolt.TarixURLSchemeHandler", qos: .userInitiated)
+  static let queue = DispatchQueue(label: "app.BoltDocs.Bolt.DocsetFileURLSchemeHandler", qos: .userInitiated)
 
   override public func parseScheme(fromURL url: URL) -> DocsetFileURLScheme? {
     guard url.scheme == DocsetFileURLScheme.scheme else {
@@ -52,7 +52,7 @@ public class TarixURLSchemeHandler: BaseURLSchemeHandler<DocsetFileURLScheme> {
 
 }
 
-private extension TarixURLSchemeHandler {
+extension DocsetFileURLSchemeHandler {
 
   nonisolated static func loadTarix(fromScheme scheme: DocsetFileURLScheme) async -> Data? {
     let docsetPath = LocalFileSystem.docsetsAbsolutePath
