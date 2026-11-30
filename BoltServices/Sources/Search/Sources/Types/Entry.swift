@@ -24,9 +24,12 @@ public struct Entry {
 
   public let typeName: String
   public let name: String
-  public let rawPath: String
 
-  public private(set) var path = ""
+  public let entryPath: EntryPath
+
+  public var path: String {
+    entryPath.path
+  }
 
   public var type: EntryType? {
     return EntryType.type(forNameOrAlias: typeName)
@@ -35,12 +38,7 @@ public struct Entry {
   public init(typeName: String, name: String, rawPath: String) {
     self.typeName = typeName
     self.name = name
-    self.rawPath = rawPath
-    parseRawPath()
-  }
-
-  private mutating func parseRawPath() {
-    path = rawPath.replacing(#/<dash_entry_.*?>/#) { _ in "" }
+    self.entryPath = EntryPath(rawPath: rawPath)
   }
 
 }
