@@ -69,7 +69,7 @@ extension DocsetFileURLSchemeHandler {
     guard let (_, data) = try? await TarixUnarchiver.dataFromIndexedTar(
       tarFilePath: tarFilePath,
       tarixDBPath: tarixDBPath,
-      atPath: "\(scheme.docsetFileName)/Contents/Resources/Documents\(scheme.path)",
+      atPath: "\(scheme.docsetFileName)/Contents/Resources/Documents\(scheme.path(percentEncoded: false))",
       usingQueue: queue
     ) else {
       return nil
@@ -82,7 +82,7 @@ extension DocsetFileURLSchemeHandler {
     let docsetPath = LocalFileSystem.docsetsAbsolutePath
       .appendingPathComponent(scheme.docsetUUID)
       .appendingPathComponent(scheme.docsetFileName)
-    let filePath = "\(docsetPath)/Contents/Resources/Documents\(scheme.path)"
+    let filePath = "\(docsetPath)/Contents/Resources/Documents\(scheme.path(percentEncoded: false))"
 
     guard FileManager.default.fileExists(atPath: filePath) else {
       return nil

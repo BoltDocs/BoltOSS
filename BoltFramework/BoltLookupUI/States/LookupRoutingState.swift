@@ -205,7 +205,7 @@ final class LookupRoutingState: HasDisposeBag {
   }
 
   func selectEntry(docset: Docset, entry: Entry) {
-    guard let url = docPageURLConverter.url(forPagePath: entry.path, docsetUUID: docset.uuidString) else {
+    guard let url = docPageURLConverter.url(forEntryPath: entry.path, docsetUUID: docset.uuidString) else {
       return
     }
 

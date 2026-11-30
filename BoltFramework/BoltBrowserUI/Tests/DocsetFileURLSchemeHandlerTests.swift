@@ -41,8 +41,14 @@ final class DocsetFileURLSchemeHandlerTests {
     try? FileManager.default.removeItem(at: installationURL)
   }
 
+  private static let fragmentPathCases: [String] = [
+    "/bash/index.html#section",
+    "/bash/index.html#",
+    "/bash/index.html#//apple_ref/c/func/example",
+  ]
+
   @Test func loadTarix() async throws {
-    var scheme = DocsetFileURLScheme(docsetUUID: docsetUUID, path: "/bash/index.html")
+    var scheme = DocsetFileURLScheme(docsetUUID: docsetUUID, pathFragment: "/bash/index.html")
     scheme.docsetFileName = docsetURL.lastPathComponent
 
     let data = await DocsetFileURLSchemeHandler.loadTarix(fromScheme: scheme)
@@ -51,7 +57,29 @@ final class DocsetFileURLSchemeHandlerTests {
   }
 
   @Test func loadFile() throws {
-    var scheme = DocsetFileURLScheme(docsetUUID: docsetUUID, path: "/bash/index.html")
+    var scheme = DocsetFileURLScheme(docsetUUID: docsetUUID, pathFragment: "/bash/index.html")
+    scheme.docsetFileName = docsetURL.lastPathComponent
+
+    let data = DocsetFileURLSchemeHandler.loadFile(fromScheme: scheme)
+    let expected = try Data(contentsOf: docsetURL.appending(path: "Contents/Resources/Documents/bash/index.html"))
+    #expect(data == expected)
+  }
+
+  @Test(arguments: fragmentPathCases)
+  // swiftlint:disable:next attributes
+  func loadTarixWithFragments(pathFragment: String) async throws {
+    var scheme = DocsetFileURLScheme(docsetUUID: docsetUUID, pathFragment: pathFragment)
+    scheme.docsetFileName = docsetURL.lastPathComponent
+
+    let data = await DocsetFileURLSchemeHandler.loadTarix(fromScheme: scheme)
+    let expected = try Data(contentsOf: docsetURL.appending(path: "Contents/Resources/Documents/bash/index.html"))
+    #expect(data == expected)
+  }
+
+  @Test(arguments: fragmentPathCases)
+  // swiftlint:disable:next attributes
+  func loadFileWithFragments(pathFragment: String) throws {
+    var scheme = DocsetFileURLScheme(docsetUUID: docsetUUID, pathFragment: pathFragment)
     scheme.docsetFileName = docsetURL.lastPathComponent
 
     let data = DocsetFileURLSchemeHandler.loadFile(fromScheme: scheme)

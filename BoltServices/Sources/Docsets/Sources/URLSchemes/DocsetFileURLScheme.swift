@@ -23,23 +23,34 @@ public struct DocsetFileURLScheme: URLScheme {
 
   public var docsetUUID: String
   public var docsetFileName: String
-  public var path: String
+  public var pagePath: DocsetPagePath
+
+  public func path(percentEncoded: Bool) -> String {
+    percentEncoded ? pagePath.percentEncodedPath : pagePath.path
+  }
+
+  public func fragment(percentEncoded: Bool) -> String? {
+    percentEncoded ? pagePath.percentEncodedFragment : pagePath.fragment
+  }
 
   public static var scheme = "bolt-doc-file"
 
   public var url: URL? {
-    var urlPath = path
+    var urlPath = path(percentEncoded: true)
     if !urlPath.isEmpty, !urlPath.starts(with: "/") {
       urlPath = "/" + urlPath
+    }
+    if let fragment = fragment(percentEncoded: true) {
+      urlPath += "#\(fragment)"
     }
     let resURL = URL(string: "\(Self.scheme)://\(docsetUUID)\(urlPath)")
     return resURL
   }
 
-  public init(docsetUUID: String, path: String) {
+  public init(docsetUUID: String, pathFragment: String) {
     self.docsetUUID = docsetUUID
     self.docsetFileName = ""
-    self.path = path
+    self.pagePath = DocsetPagePath(pathFragment: pathFragment)
   }
 
   public init?(url: URL) {
@@ -54,7 +65,10 @@ public struct DocsetFileURLScheme: URLScheme {
     }
     self.docsetUUID = id
     self.docsetFileName = docsetFileName
-    self.path = components.path
+    self.pagePath = DocsetPagePath(
+      path: components.path,
+      fragment: components.fragment
+    )
   }
 
   public init?(urlString: String) {
