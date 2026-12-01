@@ -187,12 +187,18 @@ final class LibraryDocsetsManagerImp: LibraryDocsetsManager, LoggerProvider {
 
     try libraryDatabase.deleteDocsetInstallation(withUUID: record.uuid)
 
+    let identifier = record.versionIndependentIdentifier
+
     if deleteBookmarksAndHistory {
       do {
-        try libraryDatabase.deleteBookmarks(byDocsetID: record.versionIndependentIdentifier)
+        try libraryDatabase.deleteBookmarks(byDocsetID: identifier)
       } catch {
-        Self.logger
-          .warning("DocsetUninstaller: failed to delete bookmarks or histories for record: \(record.identifier), error: \(error)")
+        Self.logger.warning("DocsetUninstaller: failed to delete bookmarks for record: \(record.identifier), error: \(error)")
+      }
+      do {
+        try libraryDatabase.deleteHistoryItems(byDocsetID: identifier)
+      } catch {
+        Self.logger.warning("DocsetUninstaller: failed to delete histories for record: \(record.identifier), error: \(error)")
       }
     }
   }

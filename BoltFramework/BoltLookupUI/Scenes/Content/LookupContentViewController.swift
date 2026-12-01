@@ -30,7 +30,7 @@ import Factory
 import Overture
 import SnapKit
 
-public final class LookupContentViewController: UIViewController, HasDisposeBag {
+public final class LookupContentViewController: UIViewController, HasDisposeBag, LoggerProvider {
 
   @Injected(\.libraryDatabase)
   private var libraryDatabase: LibraryDatabase
@@ -145,6 +145,12 @@ public final class LookupContentViewController: UIViewController, HasDisposeBag 
     browserViewController.currentURLDriver
       .drive(with: self) { owner, currentURL in
         owner.sceneState.dispatch(action: .updateDocPageCurrentURL(currentURL))
+      }
+      .disposed(by: disposeBag)
+
+    browserViewController.pageVisitSignal
+      .emit(with: self) { owner, visit in
+        owner.recordHistory(visit)
       }
       .disposed(by: disposeBag)
 
@@ -322,11 +328,8 @@ public final class LookupContentViewController: UIViewController, HasDisposeBag 
     present(activityViewController, animated: true)
   }
 
-  private func currentPageBookmarkPath() -> String? {
-    guard
-      let url = browserViewController.currentURL,
-      !url.isBlank
-    else {
+  private func pagePath(for url: URL?) -> String? {
+    guard let url, !url.isBlank else {
       return nil
     }
     if let path = docPageURLConverter.pagePath(forURL: url) {
@@ -337,10 +340,30 @@ public final class LookupContentViewController: UIViewController, HasDisposeBag 
     return nil
   }
 
+  private func recordHistory(_ visit: PageVisit) {
+    guard
+      let docset = sceneState.currentDocsetValue,
+      let path = pagePath(for: visit.url)
+    else {
+      return
+    }
+    let item = HistoryItem(
+      title: !visit.title.isEmpty ? visit.title : "Lookup-AddToBookMark-defaultTitle".boltLocalized,
+      path: path,
+      docsetID: docset.versionIndependentIdentifier,
+      visitedAt: visit.visitedAt
+    )
+    do {
+      try libraryDatabase.upsertHistoryItem(item)
+    } catch {
+      Self.logger.error("Failed to record history for page visit: \(visit), error: \(error)")
+    }
+  }
+
   private func toggleCurrentPageBookmark() {
     guard
       let docset = sceneState.currentDocsetValue,
-      let path = currentPageBookmarkPath()
+      let path = pagePath(for: browserViewController.currentURL)
     else {
       return
     }
@@ -351,7 +374,11 @@ public final class LookupContentViewController: UIViewController, HasDisposeBag 
       return "Lookup-AddToBookMark-defaultTitle".boltLocalized
     }()
     let bookmark = Bookmark(title: title, path: path, docsetID: docset.versionIndependentIdentifier)
-    _ = try? libraryDatabase.toggleBookmark(bookmark)
+    do {
+      _ = try libraryDatabase.toggleBookmark(bookmark)
+    } catch {
+      Self.logger.error("Failed to toggle bookmark: \(bookmark), error: \(error)")
+    }
   }
 
 }
@@ -378,7 +405,7 @@ extension LookupContentViewController: ToolbarManagerDelegate {
     let context = LookupSheetContext(
       docset: docset,
       currentPage: {
-        guard let path = currentPageBookmarkPath() else {
+        guard let path = pagePath(for: browserViewController.currentURL) else {
           return nil
         }
         return LookupSheetContext.CurrentPage(
@@ -406,7 +433,7 @@ extension LookupContentViewController: ToolbarManagerDelegate {
   func toolbarManagerGetBookmarkItemStatus(_ toolbarManager: ToolbarManager) -> ToolbarItemStatus {
     guard
       let docset = sceneState.currentDocsetValue,
-      let path = currentPageBookmarkPath()
+      let path = pagePath(for: browserViewController.currentURL)
     else {
       return .disabled
     }

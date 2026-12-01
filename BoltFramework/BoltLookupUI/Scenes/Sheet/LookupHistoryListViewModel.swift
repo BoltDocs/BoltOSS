@@ -14,6 +14,34 @@
 // limitations under the License.
 //
 
-final class LookupHistoryListViewModel {
+import Foundation
+
+import Factory
+import RxCombine
+
+import BoltRxSwift
+import BoltServices
+import BoltUtils
+
+final class LookupHistoryListViewModel: HasDisposeBag, LoggerProvider {
+
+  @Injected(\.libraryDatabase)
+  private var libraryDatabase: LibraryDatabase
+
+  private let context: LookupSheetContext
+
+  private let historyItemsRelay = BehaviorRelay<[HistoryItem]>(value: [])
+  lazy var historyItems: Driver<[HistoryItem]> = { historyItemsRelay.asDriver() }()
+  var historyItemsValue: [HistoryItem] { historyItemsRelay.value }
+
+  init(context: LookupSheetContext) {
+    self.context = context
+
+    libraryDatabase.historyItems(forDocsetID: context.docset.versionIndependentIdentifier)
+      .asInfallible()
+      .asDriver()
+      .drive(historyItemsRelay)
+      .disposed(by: disposeBag)
+  }
 
 }

@@ -53,15 +53,21 @@ final class BrowserView: UIView, LoggerProvider {
     return webView.rx.url.asDriverOnErrorJustIgnore()
   }()
 
+  private var titleRelay = BehaviorRelay<String>(value: "")
   lazy var title: Driver<String> = {
-    return webView.rx.title
-      .map { return $0 ?? "" }
-      .asDriverOnErrorJustIgnore()
+    return titleRelay.asDriverOnErrorJustIgnore()
   }()
 
   lazy var estimatedProgress: Driver<Double> = {
     return webView.rx.estimatedProgress
       .asDriverOnErrorJustIgnore()
+  }()
+
+  private let pageVisitRelay = BehaviorRelay<PageVisit?>(value: nil)
+  lazy var pageVisitSignal: Signal<PageVisit> = {
+    pageVisitRelay
+      .compactMap { $0 }
+      .asSignal(onErrorSignalWith: .never())
   }()
 
   private let findInPageCurrentIndexSubject = PublishRelay<Int>()
@@ -71,6 +77,7 @@ final class BrowserView: UIView, LoggerProvider {
   lazy var findInPageTotalResults: Signal<Int> = { findInPageTotalResultsSubject.asSignal() }()
 
   private var webView: WKWebView!
+
   private var scaleFactor: CGFloat = 1.0 {
     didSet {
       updatePageZoom(scaleFactor)
@@ -78,6 +85,8 @@ final class BrowserView: UIView, LoggerProvider {
   }
 
   private var isAppleAPIDocset: Bool
+
+  private var disposeBag = DisposeBag()
 
   init(
     initialPage: WebContent,
@@ -130,7 +139,16 @@ final class BrowserView: UIView, LoggerProvider {
       $0.userContentController = userContentController
     }
 
-    webView = WKWebView(frame: .zero, configuration: configuration)
+    webView = update(WKWebView(frame: .zero, configuration: configuration)) {
+      $0.navigationDelegate = self
+    }
+
+    webView.rx.title
+      .subscribe(with: self) { owner, title in
+        owner.updateCurrentPageVisitTitleIfNeeded(for: owner.webView)
+        owner.titleRelay.accept(title ?? "")
+      }
+      .disposed(by: disposeBag)
 
     let scrollView = webView.scrollView
     scrollView.keyboardDismissMode = .interactiveWithAccessory
@@ -223,6 +241,40 @@ final class BrowserView: UIView, LoggerProvider {
     // Use the private `viewScale` property to properly handle page zooming.
     // See also: https://github.com/mozilla-mobile/firefox-ios/blob/a4d5dbf/BrowserKit/Sources/WebEngine/WKWebview/WKEngineSession.swift#L295
     webView.setValue(scaleFactor, forKey: "viewScale")
+  }
+
+}
+
+extension BrowserView: WKNavigationDelegate {
+
+  func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+    emitPageVisitIfNeeded(for: webView)
+  }
+
+  @objc(_webView:navigation:didSameDocumentNavigation:)
+  // swiftlint:disable:next attributes
+  func webView(_ webView: WKWebView, navigation: WKNavigation?, didSameDocumentNavigation navigationType: Int) {
+    emitPageVisitIfNeeded(for: webView)
+  }
+
+  private func emitPageVisitIfNeeded(for webView: WKWebView) {
+    guard let url = webView.url else {
+      return
+    }
+    pageVisitRelay.accept(PageVisit(url: url, title: webView.title ?? "", visitedAt: Date()))
+  }
+
+  private func updateCurrentPageVisitTitleIfNeeded(for webView: WKWebView) {
+    if
+      var pageVisit = pageVisitRelay.value,
+      pageVisit.url == webView.url,
+      let title = webView.title,
+      !title.isEmpty,
+      title != pageVisit.title
+    {
+      pageVisit.title = title
+      pageVisitRelay.accept(pageVisit)
+    }
   }
 
 }

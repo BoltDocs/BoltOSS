@@ -21,6 +21,7 @@ import BoltTypes
 import BoltUIFoundation
 import BoltUtils
 
+import Overture
 import SnapKit
 
 struct LookupSheetContext {
@@ -53,14 +54,12 @@ final class LookupSheetViewController: UIViewController {
   private var selectedViewController: UIViewController?
 
   private lazy var segmentedControl: UISegmentedControl = {
-    let control = UISegmentedControl()
-    control.insertSegment(with: UIImage(systemName: "book"), at: 0, animated: false)
-    if !RuntimeEnvironment.hidesUnfinishedFeatures {
-      control.insertSegment(with: UIImage(systemName: "clock"), at: 1, animated: false)
+    update(UISegmentedControl()) {
+      $0.insertSegment(with: UIImage(systemName: "book"), at: 0, animated: false)
+      $0.insertSegment(with: UIImage(systemName: "clock"), at: 1, animated: false)
+      $0.selectedSegmentIndex = 0
+      $0.addTarget(self, action: #selector(selectedSegmentDidChange(_:)), for: .valueChanged)
     }
-    control.selectedSegmentIndex = 0
-    control.addTarget(self, action: #selector(selectedSegmentDidChange(_:)), for: .valueChanged)
-    return control
   }()
 
   private lazy var closeButton = UIBarButtonItem(
@@ -73,7 +72,7 @@ final class LookupSheetViewController: UIViewController {
     self.delegate = delegate
 
     bookmarkListViewController = LookupBookmarkListViewController(context: context)
-    historyListViewController = LookupHistoryListViewController()
+    historyListViewController = LookupHistoryListViewController(context: context)
 
     super.init(nibName: nil, bundle: nil)
 
@@ -89,6 +88,13 @@ final class LookupSheetViewController: UIViewController {
         return
       }
       delegate.lookupSheetViewControllerOnToggleBookmark(self)
+    }
+
+    historyListViewController.onSelectPage = { [weak self] path in
+      guard let self else {
+        return
+      }
+      delegate.lookupSheetViewController(self, didSelectPageWithPath: path)
     }
   }
 

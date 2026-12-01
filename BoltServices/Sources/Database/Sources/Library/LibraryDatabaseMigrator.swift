@@ -131,6 +131,18 @@ extension LibraryDatabaseImp {
 
     // ^^ 1.0.1-22 ^^
 
+    migrator.registerMigration("Create History Table") { db in
+      try db.create(table: "history") { table in
+        table.autoIncrementedPrimaryKey("rowID")
+        table.column("title", .text).notNull()
+        table.column("path", .text).notNull()
+        table.column("docsetID", .text).notNull()
+        table.column("visitedAt", .datetime).notNull()
+        table.uniqueKey(["docsetID", "path"])
+      }
+      try db.create(indexOn: "history", columns: ["docsetID", "visitedAt"])
+    }
+
     return migrator
   }
 

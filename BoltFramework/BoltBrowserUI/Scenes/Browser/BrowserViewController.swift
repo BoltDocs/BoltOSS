@@ -60,6 +60,9 @@ public final class BrowserViewController: UIViewController, HasDisposeBag {
   private let canGoForwardRelay = BehaviorRelay<Bool>(value: false)
   public lazy var canGoForwardDriver: Driver<Bool> = { canGoForwardRelay.asDriver() }()
 
+  private let pageVisitRelay = PublishRelay<PageVisit>()
+  public lazy var pageVisitSignal: Signal<PageVisit> = { pageVisitRelay.asSignal() }()
+
   public init(sceneState: SceneState) {
     self.sceneState = sceneState
     super.init(nibName: nil, bundle: nil)
@@ -147,6 +150,10 @@ public final class BrowserViewController: UIViewController, HasDisposeBag {
 
     browserView.canGoForward
       .drive(canGoForwardRelay)
+      .disposed(by: browserViewDisposeBag)
+
+    browserView.pageVisitSignal
+      .emit(to: pageVisitRelay)
       .disposed(by: browserViewDisposeBag)
 
     sceneState.docPageLoadURL
