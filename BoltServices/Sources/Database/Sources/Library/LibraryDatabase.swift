@@ -89,6 +89,19 @@ public protocol LibraryDatabase {
 
   func deleteBookmarks(byDocsetID docsetID: String) throws
 
+  // MARK: LibraryDatabase+History
+
+  func fetchHistoryItems(forDocsetID docsetID: String) throws -> [HistoryItem]
+
+  func historyItems(forDocsetID docsetID: String) -> AnyPublisher<[HistoryItem], Never>
+
+  @discardableResult
+  func upsertHistoryItem(_ item: HistoryItem) throws -> HistoryItem
+
+  func deleteHistoryItem(byRowID rowID: Int64) throws
+
+  func deleteHistoryItems(byDocsetID docsetID: String) throws
+
 }
 
 final class LibraryDatabaseImp: LibraryDatabase, LoggerProvider {
