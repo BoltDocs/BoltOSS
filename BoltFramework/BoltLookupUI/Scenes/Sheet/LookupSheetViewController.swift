@@ -46,6 +46,22 @@ protocol LookupSheetViewControllerDelegate: AnyObject {
 
 final class LookupSheetViewController: UIViewController {
 
+  private enum SheetPage: String, CaseIterable {
+    case bookmarks
+    case history
+
+    var index: Int {
+      return Self.allCases.firstIndex(of: self) ?? 0
+    }
+
+    init?(index: Int) {
+      guard Self.allCases.indices.contains(index) else {
+        return nil
+      }
+      self = Self.allCases[index]
+    }
+  }
+
   private weak var delegate: LookupSheetViewControllerDelegate?
 
   private let bookmarkListViewController: LookupBookmarkListViewController
@@ -54,10 +70,11 @@ final class LookupSheetViewController: UIViewController {
   private var selectedViewController: UIViewController?
 
   private lazy var segmentedControl: UISegmentedControl = {
-    update(UISegmentedControl()) {
-      $0.insertSegment(with: UIImage(systemName: "book"), at: 0, animated: false)
-      $0.insertSegment(with: UIImage(systemName: "clock"), at: 1, animated: false)
-      $0.selectedSegmentIndex = 0
+    let initialPage = SheetPage(rawValue: UserDefaults.standard.lastLookupSheetPage) ?? .bookmarks
+    return update(UISegmentedControl()) {
+      $0.insertSegment(with: UIImage(systemName: "book"), at: SheetPage.bookmarks.index, animated: false)
+      $0.insertSegment(with: UIImage(systemName: "clock"), at: SheetPage.history.index, animated: false)
+      $0.selectedSegmentIndex = initialPage.index
       $0.addTarget(self, action: #selector(selectedSegmentDidChange(_:)), for: .valueChanged)
     }
   }()
@@ -129,16 +146,25 @@ final class LookupSheetViewController: UIViewController {
   }
 
   @objc private func selectedSegmentDidChange(_ sender: UISegmentedControl) {
+    if let selectedPage = SheetPage(index: sender.selectedSegmentIndex) {
+      UserDefaults.standard.lastLookupSheetPage = selectedPage.rawValue
+    }
     updateSelectedViewController()
   }
 
   private func updateSelectedViewController() {
-    let showsBookmarks = segmentedControl.selectedSegmentIndex == 0
-    navigationItem.rightBarButtonItems = showsBookmarks ? [closeButton, bookmarkListViewController.bookmarkButtonItem] : [closeButton]
+    let selectedPage = SheetPage(index: segmentedControl.selectedSegmentIndex) ?? .bookmarks
 
-    let viewController: UIViewController = showsBookmarks
-      ? bookmarkListViewController
-      : historyListViewController
+    let viewController: UIViewController
+
+    switch selectedPage {
+    case .bookmarks:
+      navigationItem.rightBarButtonItems = [closeButton, bookmarkListViewController.bookmarkButtonItem]
+      viewController = bookmarkListViewController
+    case .history:
+      navigationItem.rightBarButtonItems = [closeButton]
+      viewController = historyListViewController
+    }
 
     if selectedViewController !== viewController {
       if let selectedViewController {
