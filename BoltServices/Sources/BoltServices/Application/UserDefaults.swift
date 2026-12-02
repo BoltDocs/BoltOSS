@@ -99,4 +99,13 @@ public extension UserDefaults {
     }
   }
 
+  @objc dynamic var lastLookupSheetPage: String {
+    get {
+      return string(forKey: "lastLookupSheetPage") ?? ""
+    }
+    set {
+      setValue(newValue, forKey: "lastLookupSheetPage")
+    }
+  }
+
 }
