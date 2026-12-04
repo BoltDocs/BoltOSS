@@ -23,15 +23,17 @@ import BoltUIFoundation
 
 struct SettingsAboutView: View {
 
+  let configuration: SettingsViewConfiguration.About
+
   var body: some View {
     List {
       Section(
         content: {
           Button("Settings-About-websiteTitle".boltLocalized) {
-            UIApplication.shared.open(Constnats.websiteURL)
+            UIApplication.shared.open(configuration.websiteURL)
           }
           Button("Settings-About-privacyPolicyTitle".boltLocalized) {
-            UIApplication.shared.open(Constnats.privacyPolicyURL)
+            UIApplication.shared.open(configuration.privacyPolicyURL)
           }
           NavigationLink("Settings-About-acknowledgementsTitle".boltLocalized) {
             DeferredView {

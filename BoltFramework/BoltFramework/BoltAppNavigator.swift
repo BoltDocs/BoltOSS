@@ -37,7 +37,10 @@ struct BoltAppNavigator {
     forWindow window: UIWindow,
     sceneState: SceneState
   ) {
-    let settingsView = SettingsHomeView(sceneState: sceneState)
+    let settingsView = SettingsHomeView(
+      sceneState: sceneState,
+      configuration: SettingsViewConfiguration.makeConfiguration()
+    )
     let settingsViewController = UIHostingController(
       rootView: SheetContainer { settingsView }
     )
