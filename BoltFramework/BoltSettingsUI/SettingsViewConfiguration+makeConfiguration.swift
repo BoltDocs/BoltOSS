@@ -1,5 +1,5 @@
 //
-// Copyright (C) 2024 Bolt Contributors
+// Copyright (C) 2026 Bolt Contributors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -14,12 +14,18 @@
 // limitations under the License.
 //
 
-import SwiftUI
+import Foundation
 
-extension SettingsHomeView {
+public extension SettingsViewConfiguration {
 
-  @ViewBuilder var internalSectionItems: some View {
-    EmptyView()
+  static func makeConfiguration() -> SettingsViewConfiguration {
+    SettingsViewConfiguration(
+      homeViewConfiguration: Home(),
+      aboutViewConfiguration: About(
+        websiteURL: URL(string: "https://github.com/BoltDocs")!,
+        privacyPolicyURL: URL(string: "https://github.com/BoltDocs/BoltOSS/blob/main/Assets/PrivacyPolicy.md")!
+      )
+    )
   }
 
 }

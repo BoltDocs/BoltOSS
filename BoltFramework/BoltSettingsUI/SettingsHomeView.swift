@@ -166,13 +166,17 @@ public struct SettingsHomeView: View {
     }
   }
 
-  public init(sceneState: SceneState) {
+  private let configuration: SettingsViewConfiguration
+
+  public init(sceneState: SceneState, configuration: SettingsViewConfiguration) {
+    self.configuration = configuration
     _viewModel = StateObject(wrappedValue: SettingsHomeViewModel(sceneState: sceneState))
   }
 
   public var body: some View {
     NavigationStack {
       List {
+        configuration.homeViewConfiguration.makeHeaderSection?()
         if !RuntimeEnvironment.hidesUnfinishedFeatures {
           Section("Settings-Home-Appearance-sectionTitle".boltLocalized) {
             NavigationLink("Settings-Home-Appearance-tintColorButtonTitle".boltLocalized) {
@@ -231,9 +235,9 @@ public struct SettingsHomeView: View {
           }
         }
         Section("Settings-Home-Help-sectionTitle".boltLocalized) {
-          helpSectionItems
+          configuration.homeViewConfiguration.makeHelpSectionItems?()
           NavigationLink("Settings-Home-Help-aboutButtonTitle".boltLocalized) {
-            SettingsAboutView()
+            SettingsAboutView(configuration: configuration.aboutViewConfiguration)
           }
         }
         if RuntimeEnvironment.isInternalBuild {
@@ -278,7 +282,7 @@ public struct SettingsHomeView: View {
               }
             }
             .tint(Color.red)
-            internalSectionItems
+            configuration.homeViewConfiguration.makeInternalSectionItems?()
           }
           if let crashesService = crashesService {
             Section("Settings-Home-DebugDiagnostics-sectionTitle".boltLocalized) {
