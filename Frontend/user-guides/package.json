@@ -2,7 +2,7 @@
   "name": "boltdocs.app",
   "type": "module",
   "version": "1.0.0",
-  "packageManager": "pnpm@11.0.9+sha512.34ce82e6780233cf9cad8685029a8f81d2e06196c5a9bad98879f7424940c6817c4e4524fb7d38b8553ceed48b9758b8ebaf1abd3600c232c4c8cf7366086f38",
+  "packageManager": "pnpm@12.25.1+sha512.a6c677d7034d3d79af136f33db33cd6d4133d73fa565a06bd64a8f096d2537dd87a08d68e18ff377771ff51c18e2ec31be03b44670eb19e241890eae3aed016a",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
@@ -12,18 +12,19 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
-    "@astrojs/mdx": "^4.3.14",
-    "@tailwindcss/vite": "^4.3.0",
-    "astro": "^5.18.1",
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/mdx": "^6.0.3",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^6.4.8",
     "sharp": "^0.34.5",
-    "tailwindcss": "^4.3.0"
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
-    "@tailwindcss/typography": "^0.5.19",
-    "astro-rehype-relative-markdown-links": "^0.19.0",
+    "@tailwindcss/typography": "^0.5.20",
+    "astro-rehype-relative-markdown-links": "^0.19.2",
     "astro-relative-links": "^0.4.2",
-    "prettier": "^3.8.3",
+    "prettier": "^3.10.1",
     "prettier-plugin-astro": "^0.14.1",
-    "prettier-plugin-tailwindcss": "^0.8.0"
+    "prettier-plugin-tailwindcss": "^0.8.1"
   }
 }

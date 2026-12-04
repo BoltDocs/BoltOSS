@@ -1,5 +1,6 @@
 // @ts-check
 
+import { unified } from "@astrojs/markdown-remark";
 import mdx from "@astrojs/mdx";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
@@ -13,6 +14,8 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
   markdown: {
-    rehypePlugins: [rehypeAstroRelativeMarkdownLinks],
+    processor: unified({
+      rehypePlugins: [rehypeAstroRelativeMarkdownLinks],
+    }),
   },
 });
