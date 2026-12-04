@@ -129,14 +129,14 @@ let libraryTargets: [Target] = [
     ]
   ),
   .target(
-    name: "BoltPreferencesUI",
+    name: "BoltSettingsUI",
     dependencies: [
       "BoltModuleExports",
       "BoltServices",
       "BoltUIFoundation",
       "LicensePlistViewController",
     ],
-    path: "./BoltPreferencesUI",
+    path: "./BoltSettingsUI",
     swiftSettings: [
       .unsafeFlags(["-warn-soft-deprecated"]),
       .swiftLanguageMode(.v5),
@@ -221,7 +221,7 @@ let frameworkTargets: [Target] = {
     "BoltHomeUI",
     "BoltLookupUI",
     "BoltLibraryUI",
-    "BoltPreferencesUI",
+    "BoltSettingsUI",
     "BoltUserGuideUI",
   ]
 

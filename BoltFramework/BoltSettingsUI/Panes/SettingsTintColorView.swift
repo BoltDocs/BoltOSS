@@ -23,7 +23,7 @@ import BoltLocalizations
 import BoltUIFoundation
 import BoltUtils
 
-private class PreferencesTintColorViewModel: ObservableObject {
+private class SettingsTintColorViewModel: ObservableObject {
 
   @Injected(\.appearanceService)
   private var appearanceService: AppearanceService
@@ -82,12 +82,12 @@ private class PreferencesTintColorViewModel: ObservableObject {
 
 }
 
-struct PreferencesTintColorView: View {
+struct SettingsTintColorView: View {
 
   @Environment(\.dismiss)
   private var dismiss: DismissAction
 
-  @StateObject private var viewModel = PreferencesTintColorViewModel()
+  @StateObject private var viewModel = SettingsTintColorViewModel()
 
   var body: some View {
     List {
@@ -112,7 +112,7 @@ struct PreferencesTintColorView: View {
         }
       }
     }
-    .navigationTitle("Preferences-TintColor-title".boltLocalized)
+    .navigationTitle("Settings-TintColor-title".boltLocalized)
     .navigationBarTitleDisplayMode(.inline)
   }
 

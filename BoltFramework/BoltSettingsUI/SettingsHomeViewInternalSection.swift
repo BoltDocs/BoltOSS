@@ -1,5 +1,5 @@
 //
-// Copyright (C) 2026 Bolt Contributors
+// Copyright (C) 2024 Bolt Contributors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -14,13 +14,12 @@
 // limitations under the License.
 //
 
-import Foundation
+import SwiftUI
 
-extension PreferencesAboutView {
+extension SettingsHomeView {
 
-  struct Constnats {
-    static let websiteURL = URL(string: "https://github.com/BoltDocs")!
-    static let privacyPolicyURL = URL(string: "https://github.com/BoltDocs/BoltOSS/blob/main/Assets/PrivacyPolicy.md")!
+  @ViewBuilder var internalSectionItems: some View {
+    EmptyView()
   }
 
 }

@@ -24,14 +24,14 @@ import BoltUIFoundation
 struct BoltHomeNavigator {
 
   static func presentDocsetInfo(_ docset: Docset) {
-    let preferencesViewController = UIHostingController(
+    let docsetInfoViewController = UIHostingController(
       rootView: SheetContainer {
         DocsetInfoView(docset: docset)
       }
     )
-    preferencesViewController.modalPresentationStyle = .formSheet
+    docsetInfoViewController.modalPresentationStyle = .formSheet
     if let root = UIApplication.shared.keyWindowOfActiveScene?.topViewController {
-      root.present(preferencesViewController, animated: true)
+      root.present(docsetInfoViewController, animated: true)
     }
   }
 

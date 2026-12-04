@@ -21,10 +21,10 @@ import BoltLocalizations
 import BoltTypes
 import BoltUIFoundation
 
-struct PreferencesTypeBrowserView: UIViewControllerRepresentable {
+struct SettingsTypeBrowserView: UIViewControllerRepresentable {
 
   func makeUIViewController(context: Context) -> UINavigationController {
-    return UINavigationController(rootViewController: PreferencesTypeBrowserViewController())
+    return UINavigationController(rootViewController: SettingsTypeBrowserViewController())
   }
 
   func updateUIViewController(_ uiViewController: UINavigationController, context: Context) {
@@ -33,7 +33,7 @@ struct PreferencesTypeBrowserView: UIViewControllerRepresentable {
 
 }
 
-final class PreferencesTypeBrowserViewController: UITableViewController, UISearchResultsUpdating, SearchBarProvider {
+final class SettingsTypeBrowserViewController: UITableViewController, UISearchResultsUpdating, SearchBarProvider {
 
   private var entryTypes: [EntryType] {
     return EntryType.typeDict.sorted { $0.value.singular < $1.value.singular }.map { $0.1 }

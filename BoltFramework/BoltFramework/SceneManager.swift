@@ -63,10 +63,10 @@ public final class SceneManager {
       })
       .disposed(by: disposeBag)
 
-    state.onPresentPreferences
+    state.onPresentSettings
       // swiftlint:disable:next trailing_closure
       .emit(with: self, onNext: { owner, _ in
-        BoltAppNavigator.presentPreferences(
+        BoltAppNavigator.presentSettings(
           forWindow: owner.rootWindow,
           sceneState: owner.state
         )

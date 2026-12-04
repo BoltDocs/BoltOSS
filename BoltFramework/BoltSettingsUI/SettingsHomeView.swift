@@ -63,10 +63,10 @@ private enum UpdateCheckingFrequency: CaseIterable, CustomStringConvertible, Cus
 
   var localizedStringResource: LocalizedStringResource {
     switch self {
-    case .daily: "Preferences-Home-DocsetUpdates-updateCheckingFrequencyDaily".boltLocalizedStringResource
-    case .weekly: "Preferences-Home-DocsetUpdates-updateCheckingFrequencyWeekly".boltLocalizedStringResource
-    case .monthly: "Preferences-Home-DocsetUpdates-updateCheckingFrequencyMonthly".boltLocalizedStringResource
-    case .never: "Preferences-Home-DocsetUpdates-updateCheckingFrequencyNever".boltLocalizedStringResource
+    case .daily: "Settings-Home-DocsetUpdates-updateCheckingFrequencyDaily".boltLocalizedStringResource
+    case .weekly: "Settings-Home-DocsetUpdates-updateCheckingFrequencyWeekly".boltLocalizedStringResource
+    case .monthly: "Settings-Home-DocsetUpdates-updateCheckingFrequencyMonthly".boltLocalizedStringResource
+    case .never: "Settings-Home-DocsetUpdates-updateCheckingFrequencyNever".boltLocalizedStringResource
     }
   }
 
@@ -74,7 +74,7 @@ private enum UpdateCheckingFrequency: CaseIterable, CustomStringConvertible, Cus
 
 // swiftlint:enable switch_case_on_newline
 
-private class PreferencesHomeViewModel: ObservableObject {
+private class SettingsHomeViewModel: ObservableObject {
 
   @Published var disablesPrivateBrowsing = false
   @Published var enablesDesktopMode = false
@@ -111,8 +111,8 @@ private class PreferencesHomeViewModel: ObservableObject {
       if updatableEntriesCount > 0 {
         await GlobalUI.presentAlertController(
           UIAlertController.alert(
-            withTitle: "Preferences-Home-DocsetUpdatesAvailableAlert-title".boltLocalized,
-            message: "Preferences-Home-DocsetUpdatesAvailableAlert-message".boltLocalized(updatableEntriesCount),
+            withTitle: "Settings-Home-DocsetUpdatesAvailableAlert-title".boltLocalized,
+            message: "Settings-Home-DocsetUpdatesAvailableAlert-message".boltLocalized(updatableEntriesCount),
             confirmAction: (
               UIKitLocalizations.ok,
               UIAlertAction.Style.default, {
@@ -125,8 +125,8 @@ private class PreferencesHomeViewModel: ObservableObject {
       } else {
         await GlobalUI.presentAlertController(
           UIAlertController.alert(
-            withTitle: "Preferences-Home-DocsetsUpToDateAlert-title".boltLocalized,
-            message: "Preferences-Home-DocsetsUpToDateAlert-message".boltLocalized,
+            withTitle: "Settings-Home-DocsetsUpToDateAlert-title".boltLocalized,
+            message: "Settings-Home-DocsetsUpToDateAlert-message".boltLocalized,
             confirmAction: (UIKitLocalizations.ok, .default, nil)
           )
         )
@@ -136,12 +136,12 @@ private class PreferencesHomeViewModel: ObservableObject {
 
 }
 
-public struct PreferencesHomeView: View {
+public struct SettingsHomeView: View {
 
   @Environment(\.dismissCurrentSheetModal)
   private var dismissCurrentSheetModal: DismissAction?
 
-  @StateObject private var viewModel: PreferencesHomeViewModel
+  @StateObject private var viewModel: SettingsHomeViewModel
 
   @Injected(\.distributionService)
   private var distributionService: DistributionService?
@@ -156,8 +156,8 @@ public struct PreferencesHomeView: View {
       if isCacheClearing {
         GlobalUI.presentAlertController(
           UIAlertController.alert(
-            withTitle: "Preferences-Home-CacheClear-alertTitle".boltLocalized,
-            message: "Preferences-Home-CacheClear-alertMessage".boltLocalized
+            withTitle: "Settings-Home-CacheClear-alertTitle".boltLocalized,
+            message: "Settings-Home-CacheClear-alertMessage".boltLocalized
           )
         )
       } else {
@@ -167,32 +167,32 @@ public struct PreferencesHomeView: View {
   }
 
   public init(sceneState: SceneState) {
-    _viewModel = StateObject(wrappedValue: PreferencesHomeViewModel(sceneState: sceneState))
+    _viewModel = StateObject(wrappedValue: SettingsHomeViewModel(sceneState: sceneState))
   }
 
   public var body: some View {
     NavigationStack {
       List {
         if !RuntimeEnvironment.hidesUnfinishedFeatures {
-          Section("Preferences-Home-Appearance-sectionTitle".boltLocalized) {
-            NavigationLink("Preferences-Home-Appearance-tintColorButtonTitle".boltLocalized) {
-              PreferencesTintColorView()
+          Section("Settings-Home-Appearance-sectionTitle".boltLocalized) {
+            NavigationLink("Settings-Home-Appearance-tintColorButtonTitle".boltLocalized) {
+              SettingsTintColorView()
             }
-            Button("Preferences-Home-Appearance-changeIconButtonTitle".boltLocalized) {
+            Button("Settings-Home-Appearance-changeIconButtonTitle".boltLocalized) {
               GlobalUI.showMessageToast(
-                withText: "Preferences-Home-Appearance-toastToBeImplemented".boltLocalized
+                withText: "Settings-Home-Appearance-toastToBeImplemented".boltLocalized
               )
             }
           }
         }
-        Section("Preferences-Home-General-sectionTitle".boltLocalized) {
+        Section("Settings-Home-General-sectionTitle".boltLocalized) {
           BoltToggle(
             isOn: Binding(
               get: { !viewModel.disablesPrivateBrowsing },
               set: { UserDefaults.standard.disablesPrivateBrowsing = !$0 }
             )
           ) {
-            Text("Preferences-Home-General-privateBrowsingToggleTitle".boltLocalized)
+            Text("Settings-Home-General-privateBrowsingToggleTitle".boltLocalized)
           }
           BoltToggle(
             isOn: Binding(
@@ -200,9 +200,9 @@ public struct PreferencesHomeView: View {
               set: { UserDefaults.standard.enablesDesktopMode = $0 }
             )
           ) {
-            Text("Preferences-Home-General-desktopModeToggleTitle".boltLocalized)
+            Text("Settings-Home-General-desktopModeToggleTitle".boltLocalized)
           }
-          Button("Preferences-Home-General-clearCacheButtonTitle".boltLocalized) {
+          Button("Settings-Home-General-clearCacheButtonTitle".boltLocalized) {
             Task {
               if isCacheClearing {
                 return
@@ -213,9 +213,9 @@ public struct PreferencesHomeView: View {
             }
           }
         }
-        Section("Preferences-Home-DocsetUpdates-sectionTitle".boltLocalized) {
+        Section("Settings-Home-DocsetUpdates-sectionTitle".boltLocalized) {
           Picker(
-            "Preferences-Home-DocsetUpdates-updateCheckingFrequencyPickerTitle".boltLocalized,
+            "Settings-Home-DocsetUpdates-updateCheckingFrequencyPickerTitle".boltLocalized,
             selection: Binding<UpdateCheckingFrequency>(
               get: { viewModel.updateCheckingFrequency },
               set: { UserDefaults.standard.updateCheckingFrequency = $0.toSeconds }
@@ -226,29 +226,29 @@ public struct PreferencesHomeView: View {
             }
           }
           .pickerStyle(.navigationLink)
-          Button("Preferences-Home-DocsetUpdates-checkForUpdatesButtonTitle".boltLocalized) {
+          Button("Settings-Home-DocsetUpdates-checkForUpdatesButtonTitle".boltLocalized) {
             viewModel.checkForDocsetUpdates()
           }
         }
-        Section("Preferences-Home-Help-sectionTitle".boltLocalized) {
+        Section("Settings-Home-Help-sectionTitle".boltLocalized) {
           helpSectionItems
-          NavigationLink("Preferences-Home-Help-aboutButtonTitle".boltLocalized) {
-            PreferencesAboutView()
+          NavigationLink("Settings-Home-Help-aboutButtonTitle".boltLocalized) {
+            SettingsAboutView()
           }
         }
         if RuntimeEnvironment.isInternalBuild {
-          Section("Preferences-Home-InternalDiagnostics-sectionTitle".boltLocalized) {
+          Section("Settings-Home-InternalDiagnostics-sectionTitle".boltLocalized) {
             if let distributionService = distributionService {
-              Button("Preferences-Home-InternalDiagnostics-checkUpdateButtonTitle".boltLocalized) {
+              Button("Settings-Home-InternalDiagnostics-checkUpdateButtonTitle".boltLocalized) {
                 distributionService.checkForUpdate()
               }
             }
-            Button("Preferences-Home-InternalDiagnostics-typeBrowserButtonTitle".boltLocalized) {
+            Button("Settings-Home-InternalDiagnostics-typeBrowserButtonTitle".boltLocalized) {
               isTypeBrowserPresented.toggle()
             }
             .sheet(isPresented: $isTypeBrowserPresented) {
               SheetContainer {
-                PreferencesTypeBrowserView()
+                SettingsTypeBrowserView()
               }
             }
             BoltToggle(
@@ -257,7 +257,7 @@ public struct PreferencesHomeView: View {
                 set: { UserDefaults.standard.webViewInspectable = $0 }
               )
             ) {
-              Text("Preferences-Home-InternalDiagnostics-webViewInspector".boltLocalized)
+              Text("Settings-Home-InternalDiagnostics-webViewInspector".boltLocalized)
             }
             BoltToggle(
               isOn: Binding(
@@ -267,7 +267,7 @@ public struct PreferencesHomeView: View {
             ) {
               Text("Show Home Token on Search")
             }
-            Button("Preferences-Home-InternalDiagnostics-resetData".boltLocalized) {
+            Button("Settings-Home-InternalDiagnostics-resetData".boltLocalized) {
               if isCacheClearing {
                 return
               }
@@ -281,8 +281,8 @@ public struct PreferencesHomeView: View {
             internalSectionItems
           }
           if let crashesService = crashesService {
-            Section("Preferences-Home-DebugDiagnostics-sectionTitle".boltLocalized) {
-              Button("Preferences-Home-DebugDiagnostics-testCrashButtonTitle".boltLocalized) {
+            Section("Settings-Home-DebugDiagnostics-sectionTitle".boltLocalized) {
+              Button("Settings-Home-DebugDiagnostics-testCrashButtonTitle".boltLocalized) {
                 crashesService.generateTestCrash()
               }
               .tint(Color.red)
@@ -290,7 +290,7 @@ public struct PreferencesHomeView: View {
           }
         }
       }
-      .navigationTitle("Preferences-Home-title".boltLocalized)
+      .navigationTitle("Settings-Home-title".boltLocalized)
       .listStyle(.insetGrouped)
       .toolbar {
         ToolbarItem(placement: .confirmationAction) {

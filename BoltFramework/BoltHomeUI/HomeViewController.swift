@@ -181,7 +181,7 @@ public final class HomeViewController: BaseViewController, SearchBarProvider {
           $0.primaryAction = UIAction(
             image: UIImage(systemName: "gear")
           ) { [weak self] _ in
-            self?.sceneState.dispatch(action: .onPresentPreferences)
+            self?.sceneState.dispatch(action: .onPresentSettings)
           }
         },
         .flexibleSpace(),

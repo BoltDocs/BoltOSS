@@ -21,22 +21,22 @@ import BoltLocalizations
 import BoltServices
 import BoltUIFoundation
 
-struct PreferencesAboutView: View {
+struct SettingsAboutView: View {
 
   var body: some View {
     List {
       Section(
         content: {
-          Button("Preferences-About-websiteTitle".boltLocalized) {
+          Button("Settings-About-websiteTitle".boltLocalized) {
             UIApplication.shared.open(Constnats.websiteURL)
           }
-          Button("Preferences-About-privacyPolicyTitle".boltLocalized) {
+          Button("Settings-About-privacyPolicyTitle".boltLocalized) {
             UIApplication.shared.open(Constnats.privacyPolicyURL)
           }
-          NavigationLink("Preferences-About-acknowledgementsTitle".boltLocalized) {
+          NavigationLink("Settings-About-acknowledgementsTitle".boltLocalized) {
             DeferredView {
               LicensePlistView()
-                .navigationTitle("Preferences-About-acknowledgementsTitle".boltLocalized)
+                .navigationTitle("Settings-About-acknowledgementsTitle".boltLocalized)
             }
           }
         },
@@ -80,14 +80,14 @@ struct PreferencesAboutView: View {
         }
       )
       Section {
-        NavigationLink("Preferences-About-contributeTitle".boltLocalized) {
+        NavigationLink("Settings-About-contributeTitle".boltLocalized) {
           DeferredView {
-            PreferencesContributionView()
+            SettingsContributionView()
           }
         }
       }
     }
-    .navigationTitle("Preferences-About-title".boltLocalized)
+    .navigationTitle("Settings-About-title".boltLocalized)
     .navigationBarTitleDisplayMode(.inline)
   }
 

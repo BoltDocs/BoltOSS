@@ -61,7 +61,7 @@ public enum SceneAction {
   case updateFindInPageTotalResults(_: Int)
 
   case onPresentLibrary
-  case onPresentPreferences
+  case onPresentSettings
   case onPresentDownloads
   case onPresentUpdates
 
@@ -72,8 +72,8 @@ public class SceneState: HasDisposeBag {
   private let _onPresentLibrary = PublishRelay<Void>()
   public lazy var onPresentLibrary: Signal<Void> = { _onPresentLibrary.asSignal() }()
 
-  private let _onPresentPreferences = PublishRelay<Void>()
-  public lazy var onPresentPreferences: Signal<Void> = { _onPresentPreferences.asSignal() }()
+  private let _onPresentSettings = PublishRelay<Void>()
+  public lazy var onPresentSettings: Signal<Void> = { _onPresentSettings.asSignal() }()
 
   private let _onPresentDownloads = PublishRelay<Void>()
   public lazy var onPresentDownloads: Signal<Void> = { _onPresentDownloads.asSignal() }()
@@ -156,8 +156,8 @@ public class SceneState: HasDisposeBag {
       _findInPageTotalResults.accept(value)
     case .onPresentLibrary:
       _onPresentLibrary.accept(())
-    case .onPresentPreferences:
-      _onPresentPreferences.accept(())
+    case .onPresentSettings:
+      _onPresentSettings.accept(())
     case .onPresentDownloads:
       _onPresentDownloads.accept(())
     case .onPresentUpdates:

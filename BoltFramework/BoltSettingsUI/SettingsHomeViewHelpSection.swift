@@ -1,5 +1,5 @@
 //
-// Copyright (C) 2024 Bolt Contributors
+// Copyright (C) 2026 Bolt Contributors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -16,9 +16,9 @@
 
 import SwiftUI
 
-extension PreferencesHomeView {
+extension SettingsHomeView {
 
-  @ViewBuilder var internalSectionItems: some View {
+  @ViewBuilder var helpSectionItems: some View {
     EmptyView()
   }
 

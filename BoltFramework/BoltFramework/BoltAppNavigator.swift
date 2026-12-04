@@ -18,7 +18,7 @@ import SwiftUI
 
 import BoltLibraryUI
 import BoltModuleExports
-import BoltPreferencesUI
+import BoltSettingsUI
 import BoltUIFoundation
 
 struct BoltAppNavigator {
@@ -33,17 +33,17 @@ struct BoltAppNavigator {
     }
   }
 
-  static func presentPreferences(
+  static func presentSettings(
     forWindow window: UIWindow,
     sceneState: SceneState
   ) {
-    let preferencesView = PreferencesHomeView(sceneState: sceneState)
-    let preferencesViewController = UIHostingController(
-      rootView: SheetContainer { preferencesView }
+    let settingsView = SettingsHomeView(sceneState: sceneState)
+    let settingsViewController = UIHostingController(
+      rootView: SheetContainer { settingsView }
     )
-    preferencesViewController.modalPresentationStyle = .formSheet
+    settingsViewController.modalPresentationStyle = .formSheet
     if let root = window.topViewController {
-      root.present(preferencesViewController, animated: true)
+      root.present(settingsViewController, animated: true)
     }
   }
 

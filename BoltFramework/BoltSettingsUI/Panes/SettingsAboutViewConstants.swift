@@ -14,12 +14,13 @@
 // limitations under the License.
 //
 
-import SwiftUI
+import Foundation
 
-extension PreferencesHomeView {
+extension SettingsAboutView {
 
-  @ViewBuilder var helpSectionItems: some View {
-    EmptyView()
+  struct Constnats {
+    static let websiteURL = URL(string: "https://github.com/BoltDocs")!
+    static let privacyPolicyURL = URL(string: "https://github.com/BoltDocs/BoltOSS/blob/main/Assets/PrivacyPolicy.md")!
   }
 
 }

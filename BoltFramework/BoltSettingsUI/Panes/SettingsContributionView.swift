@@ -19,7 +19,7 @@ import SwiftUI
 import BoltUIFoundation
 import BoltUtils
 
-struct PreferencesContributionView: View {
+struct SettingsContributionView: View {
 
   struct ContributionListItem: View {
     var title: String
@@ -47,9 +47,9 @@ struct PreferencesContributionView: View {
 
   var body: some View {
     List {
-      Section("Preferences-About-Contribute-localizationTitle".boltLocalized) {
+      Section("Settings-About-Contribute-localizationTitle".boltLocalized) {
         ContributionListItem(
-          title: "Preferences-About-Contribute-helpTranslateButtonTitle".boltLocalized,
+          title: "Settings-About-Contribute-helpTranslateButtonTitle".boltLocalized,
           url: URL(string: "https://github.com/BoltDocs/BoltLocalizations")!
         )
       }
@@ -60,7 +60,7 @@ struct PreferencesContributionView: View {
             url: URL(string: "https://github.com/BoltDocs/BoltOSS")!
           )
         },
-        header: { Text("Preferences-About-Contribute-openSourceRepositoryTitle".boltLocalized) }
+        header: { Text("Settings-About-Contribute-openSourceRepositoryTitle".boltLocalized) }
       )
       Section(
         content: {
@@ -73,14 +73,14 @@ struct PreferencesContributionView: View {
             url: URL(string: "https://github.com/BoltDocs/ObjectAssociationHelper")!
           )
         },
-        header: { Text("Preferences-About-Contribute-openSourceLibrariesTitle".boltLocalized) },
+        header: { Text("Settings-About-Contribute-openSourceLibrariesTitle".boltLocalized) },
         footer: {
-          Text("Preferences-About-Contribute-openSourceFooter".boltLocalized)
+          Text("Settings-About-Contribute-openSourceFooter".boltLocalized)
             .textCase(.none)
         }
       )
     }
-    .navigationTitle("Preferences-About-contributeTitle".boltLocalized)
+    .navigationTitle("Settings-About-contributeTitle".boltLocalized)
     .navigationBarTitleDisplayMode(.inline)
   }
 
