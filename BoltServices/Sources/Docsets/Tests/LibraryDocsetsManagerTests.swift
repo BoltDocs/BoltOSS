@@ -24,7 +24,7 @@ import BoltTestingUtils
 import BoltTypes
 import BoltUtils
 
-import Factory
+import FactoryKit
 
 @testable import BoltDocsets
 

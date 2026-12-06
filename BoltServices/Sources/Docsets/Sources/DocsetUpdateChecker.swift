@@ -16,7 +16,7 @@
 
 import Combine
 
-import Factory
+import FactoryKit
 
 import BoltRepository
 import BoltTypes

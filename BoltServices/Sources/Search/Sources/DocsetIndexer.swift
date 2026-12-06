@@ -15,7 +15,7 @@
 //
 
 import Dispatch
-import Factory
+import FactoryKit
 import GRDB
 import Overture
 

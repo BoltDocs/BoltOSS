@@ -14,7 +14,7 @@
 // limitations under the License.
 //
 
-import Factory
+import FactoryKit
 
 import BoltUtils
 

@@ -17,7 +17,7 @@
 import Foundation
 
 import Alamofire
-import Factory
+import FactoryKit
 
 import BoltServices
 import BoltUtils

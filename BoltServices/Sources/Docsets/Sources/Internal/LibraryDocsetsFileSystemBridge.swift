@@ -20,7 +20,7 @@ import BoltRepository
 import BoltTypes
 import BoltUtils
 
-import Factory
+import FactoryKit
 
 enum LibraryDocsetsManagerError: Error {
 

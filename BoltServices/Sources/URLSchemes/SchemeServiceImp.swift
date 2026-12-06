@@ -17,7 +17,7 @@
 import Foundation
 import UIKit
 
-import Factory
+import FactoryKit
 
 public final class SchemeServiceImp: SchemeService {
 

@@ -16,7 +16,7 @@
 
 import SwiftUI
 
-import Factory
+import FactoryKit
 import IssueReporting
 
 import BoltDatabase

@@ -26,7 +26,7 @@ import BoltTypes
 import BoltUIFoundation
 import BoltUtils
 
-import Factory
+import FactoryKit
 import Overture
 import SnapKit
 

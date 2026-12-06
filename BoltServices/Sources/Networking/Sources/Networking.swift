@@ -19,7 +19,7 @@ import Foundation
 import BoltTypes
 
 import Alamofire
-import Factory
+import FactoryKit
 import SwiftyXMLParser
 
 enum NetworkingError: LocalizedError {

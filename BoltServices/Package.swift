@@ -100,7 +100,12 @@ let moduleTargets: [Target] = [
   ),
   .target(
     name: "BoltTypes",
-    dependencies: ["BoltTypesAssets", "BoltUtils", "Factory", "SwiftyJSON"],
+    dependencies: [
+      "BoltTypesAssets",
+      "BoltUtils",
+      .product(name: "FactoryKit", package: "Factory"),
+      "SwiftyJSON"
+    ],
     path: "./Sources/Types",
     exclude: ["Assets", "Resources"],
     swiftSettings: [
@@ -135,7 +140,10 @@ let moduleTargets: [Target] = [
   ),
   .target(
     name: "BoltUserGuide",
-    dependencies: ["Factory", "BoltTypes"],
+    dependencies: [
+      .product(name: "FactoryKit", package: "Factory"),
+      "BoltTypes",
+    ],
     path: "./Sources/UserGuide",
     swiftSettings: [.unsafeFlags(["-warn-soft-deprecated"])]
   ),
@@ -255,7 +263,7 @@ let dependencies: [Package.Dependency] = [
   .package(name: "BoltUtils", path: "../BoltUtils"),
   .package(name: "BoltCombineExtensions", path: "../BoltCombineExtensions"),
   .package(name: "BoltRxSwift", path: "../BoltRxSwift"),
-  .package(url: "https://github.com/hmlongco/Factory.git", revision: "2.4.3"),
+  .package(url: "https://github.com/hmlongco/Factory.git", revision: "2.5.3"),
   .package(url: "https://github.com/BoltDocs/SWCompressionTAR.git", revision: "4.8.6"),
   .package(url: "https://github.com/BoltDocs/GzipSwift.git", revision: "6.1.0"),
   .package(url: "https://github.com/groue/GRDB.swift.git", revision: "v7.4.1"),

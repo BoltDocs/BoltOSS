@@ -22,7 +22,7 @@ import XCTest
 import BoltDocsetsTestResources
 import BoltTypes
 
-import Factory
+import FactoryKit
 
 final class LibraryDocsetsFileSystemBridgeTests: XCTestCase {
 

@@ -16,7 +16,7 @@
 
 import Foundation
 
-import Factory
+import FactoryKit
 
 public struct RepositoryIdentifier: Sendable, Codable, RawRepresentable, Hashable {
 

@@ -17,7 +17,7 @@
 import Combine
 import UIKit
 
-import Factory
+import FactoryKit
 import Overture
 import SnapKit
 

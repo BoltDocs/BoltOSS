@@ -18,7 +18,7 @@ import Combine
 import SwiftUI
 import UIKit.UIImage
 
-import Factory
+import FactoryKit
 import RxCocoa
 import RxSwift
 
