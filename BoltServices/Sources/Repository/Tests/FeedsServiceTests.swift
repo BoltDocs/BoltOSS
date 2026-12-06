@@ -18,7 +18,7 @@ import Combine
 import Foundation
 import XCTest
 
-import Factory
+import FactoryKit
 
 import BoltDatabase
 import BoltNetworkingTestStubs

@@ -17,7 +17,7 @@
 import Combine
 import SwiftUI
 
-import Factory
+import FactoryKit
 
 import BoltDatabase
 import BoltServices

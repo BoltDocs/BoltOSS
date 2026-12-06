@@ -18,7 +18,7 @@ import Foundation
 
 import BoltTypes
 
-import Factory
+import FactoryKit
 
 public protocol ResourceLocationResolver {
 

@@ -20,7 +20,7 @@ import BoltLocalizations
 import BoltRepository
 import BoltUIFoundation
 
-import Factory
+import FactoryKit
 import Overture
 
 struct LibraryCustomFeedInfoView: View {

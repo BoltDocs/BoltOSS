@@ -16,7 +16,7 @@
 
 import Foundation
 
-import Factory
+import FactoryKit
 
 import BoltRxSwift
 import BoltSearch

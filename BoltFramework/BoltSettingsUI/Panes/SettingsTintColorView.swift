@@ -17,7 +17,7 @@
 import SwiftUI
 import UIKit
 
-import Factory
+import FactoryKit
 
 import BoltLocalizations
 import BoltUIFoundation

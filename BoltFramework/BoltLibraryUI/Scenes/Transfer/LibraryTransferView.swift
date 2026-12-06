@@ -25,7 +25,7 @@ import BoltUserGuide
 import BoltUserGuideUI
 import BoltUtils
 
-import Factory
+import FactoryKit
 
 private enum UnsupportedLocalDocsetPlatformFamily: String {
 

@@ -16,7 +16,7 @@
 
 import UIKit
 
-import Factory
+import FactoryKit
 import Overture
 
 import BoltLocalizations

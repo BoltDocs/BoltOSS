@@ -18,7 +18,7 @@ import Foundation
 
 import BoltUtils
 
-import Factory
+import FactoryKit
 
 public extension Container {
 

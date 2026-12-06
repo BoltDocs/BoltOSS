@@ -19,7 +19,7 @@
 import Foundation
 import XCTest
 
-import Factory
+import FactoryKit
 
 @testable import BoltDocsets
 @testable import BoltRepository

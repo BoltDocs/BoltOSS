@@ -18,7 +18,7 @@ import SwiftUI
 import UIKit
 import WebKit
 
-import Factory
+import FactoryKit
 import RxCocoa
 import RxSwift
 import RxWebKit

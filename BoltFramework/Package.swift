@@ -23,9 +23,7 @@ import PackageDescription
 let libraryTargets: [Target] = [
   .target(
     name: "BoltAppKitBridge",
-    dependencies: [
-      "Factory",
-    ],
+    dependencies: [.product(name: "FactoryKit", package: "Factory")],
     path: "./BoltAppKitBridge",
     swiftSettings: [.unsafeFlags(["-warn-soft-deprecated"])]
   ),
@@ -266,7 +264,7 @@ let package = Package(
     ),
   ],
   dependencies: [
-    .package(url: "https://github.com/hmlongco/Factory.git", revision: "2.4.3"),
+    .package(url: "https://github.com/hmlongco/Factory.git", revision: "2.5.3"),
     .package(url: "https://github.com/SnapKit/SnapKit.git", exact: "5.7.1"),
     .package(url: "https://github.com/yhirano/LicensePlistViewController.git", exact: "2.3.0"),
     .package(url: "https://github.com/stleamist/BetterSafariView.git", exact: "2.4.2"),

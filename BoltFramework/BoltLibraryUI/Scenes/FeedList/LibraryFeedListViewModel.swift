@@ -16,7 +16,7 @@
 
 import SwiftUI
 
-import Factory
+import FactoryKit
 
 import BoltServices
 import BoltUIFoundation

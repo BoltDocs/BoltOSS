@@ -21,7 +21,7 @@ import BoltRxSwift
 import BoltSearch
 import BoltTypes
 
-import Factory
+import FactoryKit
 import SnapKit
 
 final class LookupSearchResultsController: UIViewController {
