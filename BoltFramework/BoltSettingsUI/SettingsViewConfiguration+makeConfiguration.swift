@@ -23,6 +23,7 @@ public extension SettingsViewConfiguration {
       homeViewConfiguration: Home(),
       aboutViewConfiguration: About(
         websiteURL: URL(string: "https://github.com/BoltDocs")!,
+        termsOfUseURL: nil,
         privacyPolicyURL: URL(string: "https://github.com/BoltDocs/BoltOSS/blob/main/Assets/PrivacyPolicy.md")!
       )
     )

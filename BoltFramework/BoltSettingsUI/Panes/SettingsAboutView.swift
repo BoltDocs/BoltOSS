@@ -32,6 +32,11 @@ struct SettingsAboutView: View {
           Button("Settings-About-websiteTitle".boltLocalized) {
             UIApplication.shared.open(configuration.websiteURL)
           }
+          if let termsOfUseURL = configuration.termsOfUseURL {
+            Button("Settings-About-termsOfUse".boltLocalized) {
+              UIApplication.shared.open(termsOfUseURL)
+            }
+          }
           Button("Settings-About-privacyPolicyTitle".boltLocalized) {
             UIApplication.shared.open(configuration.privacyPolicyURL)
           }

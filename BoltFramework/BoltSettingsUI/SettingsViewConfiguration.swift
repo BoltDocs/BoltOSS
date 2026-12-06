@@ -40,10 +40,12 @@ public struct SettingsViewConfiguration {
   public struct About {
 
     public let websiteURL: URL
+    public let termsOfUseURL: URL?
     public let privacyPolicyURL: URL
 
-    public init(websiteURL: URL, privacyPolicyURL: URL) {
+    public init(websiteURL: URL, termsOfUseURL: URL?, privacyPolicyURL: URL) {
       self.websiteURL = websiteURL
+      self.termsOfUseURL = termsOfUseURL
       self.privacyPolicyURL = privacyPolicyURL
     }
 
