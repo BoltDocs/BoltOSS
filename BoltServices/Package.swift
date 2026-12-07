@@ -104,7 +104,7 @@ let moduleTargets: [Target] = [
       "BoltTypesAssets",
       "BoltUtils",
       .product(name: "FactoryKit", package: "Factory"),
-      "SwiftyJSON"
+      "SwiftyJSON",
     ],
     path: "./Sources/Types",
     exclude: ["Assets", "Resources"],
