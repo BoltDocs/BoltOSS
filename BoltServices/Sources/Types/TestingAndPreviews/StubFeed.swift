@@ -33,7 +33,7 @@ public struct StubFeed: Feed {
   public var icon: EntryIcon
 
   public var isUnavailable = false
-  public var unavailableMessage: UnavailableMessage?
+  public var unavailableContent: UnavailableContent?
 
   public var latestVersion: String?
   public var versions = [String]()
@@ -79,7 +79,7 @@ public struct StubFeed: Feed {
     supportsArchiveIndex: Bool,
     icon: EntryIcon,
     isUnavailable: Bool = false,
-    unavailableMessage: UnavailableMessage? = nil,
+    unavailableContent: UnavailableContent? = nil,
     latestVersion: String? = nil,
     versions: [String] = []
   ) {
@@ -92,7 +92,7 @@ public struct StubFeed: Feed {
     self.supportsArchiveIndex = supportsArchiveIndex
     self.icon = icon
     self.isUnavailable = isUnavailable
-    self.unavailableMessage = unavailableMessage
+    self.unavailableContent = unavailableContent
     self.latestVersion = latestVersion
     self.versions = versions
   }

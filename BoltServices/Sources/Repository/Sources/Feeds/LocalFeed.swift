@@ -64,7 +64,7 @@ public struct LocalFeed: Feed, Identifiable, Equatable {
   public var icon = EntryIcon.providerDefault
 
   public var isUnavailable = false
-  public var unavailableMessage: UnavailableMessage?
+  public var unavailableContent: UnavailableContent?
 
   public func fetchEntries() throws -> FeedEntries {
     return FeedEntries()
