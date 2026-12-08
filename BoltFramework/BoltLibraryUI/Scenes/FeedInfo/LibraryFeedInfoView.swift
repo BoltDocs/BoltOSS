@@ -88,8 +88,8 @@ struct LibraryFeedInfoView: View {
     guard feed.isUnavailable else {
       return ""
     }
-    if let unavailableMessage = feed.unavailableMessage {
-      switch unavailableMessage {
+    if let unavailableContent = feed.unavailableContent {
+      switch unavailableContent.message {
       case .general:
         return "MainFeed-unavailable_general".boltLocalized(feed.displayName)
       case let .message(message):
@@ -115,7 +115,14 @@ struct LibraryFeedInfoView: View {
           InfoSection(feed: feed, safariSheetURL: $safariSheetURL)
           VersionsSection(feed: feed)
         } else {
-          Text(placeHolderMessage)
+          Section {
+            Text(placeHolderMessage)
+            if let action = feed.unavailableContent?.action {
+              Button(action.title.boltLocalized) {
+                safariSheetURL = action.url
+              }
+            }
+          }
         }
       }
       .listStyle(.insetGrouped)

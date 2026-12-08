@@ -14,11 +14,43 @@
 // limitations under the License.
 //
 
+import Foundation
+
 import BoltUtils
 
-public enum UnavailableMessage {
-  case general
-  case message(_: String)
+public struct UnavailableContent: Equatable, Sendable {
+
+  public enum Message: Equatable, Sendable {
+    case general
+    case message(_: String)
+  }
+
+  public struct Action: Equatable, Sendable {
+
+    public let title: String
+    public let url: URL
+
+    public init(title: String, url: URL) {
+      self.title = title
+      self.url = url
+    }
+
+  }
+
+  public let message: Message
+  public let action: Action?
+
+  public init(message: Message, action: Action? = nil) {
+    self.message = message
+    self.action = action
+  }
+
+  public static let general = Self(message: .general)
+
+  public static func message(_ key: String, action: Action? = nil) -> Self {
+    return Self(message: .message(key), action: action)
+  }
+
 }
 
 public struct FeedAuthor: Equatable {
@@ -47,7 +79,7 @@ public protocol Feed: EntryIconProvider {
   var icon: EntryIcon { get }
 
   var isUnavailable: Bool { get }
-  var unavailableMessage: UnavailableMessage? { get }
+  var unavailableContent: UnavailableContent? { get }
 
   func fetchEntries() async throws -> FeedEntries
 
