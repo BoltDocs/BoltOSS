@@ -128,7 +128,15 @@ let moduleTargets: [Target] = [
   ),
   .target(
     name: "BoltSearch",
-    dependencies: [Dependencies.GRDB, Dependencies.Overture, "BoltCombineExtensions", "BoltDocsets", "BoltRxSwift", "BoltTypes"],
+    dependencies: [
+      Dependencies.GRDB,
+      Dependencies.Overture,
+      "BoltCombineExtensions",
+      "BoltDocsets",
+      "BoltRxSwift",
+      "BoltTypes",
+      "BoltUtils",
+    ],
     path: "./Sources/Search/Sources",
     swiftSettings: [
       .unsafeFlags(["-warn-soft-deprecated"]),

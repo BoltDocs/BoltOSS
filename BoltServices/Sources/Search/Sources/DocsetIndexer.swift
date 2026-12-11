@@ -118,10 +118,15 @@ final actor DocsetIndexer: LoggerProvider {
           Self.logger.debug("indexing - createSearchIndex: \(index), progress: \(progress)")
           index.status.accept(.indexing(progress: 0.2 * progress))
         }
+
+        try Task.checkCancellation()
+
         for try await progress in DocsetIndexerWorker.createQueryIndex(withDatabaseQueue: databaseQueue) {
           Self.logger.debug("indexing - createQueryIndex: \(index), progress: \(progress)")
           index.status.accept(.indexing(progress: 0.2 + 0.8 * progress))
         }
+
+        try Task.checkCancellation()
       }()
 
       try await databaseQueue.write { db in
@@ -132,8 +137,13 @@ final actor DocsetIndexer: LoggerProvider {
 
       index.status.accept(.ready)
     } catch {
-      Self.logger.error("indexing failed: \(index), error: \(error)")
-      index.status.accept(.error(SearchServiceError(underlyingError: error)))
+      if error is CancellationError {
+        Self.logger.info("indexing cancelled: \(index)")
+        index.status.accept(.uninitialized)
+      } else {
+        Self.logger.error("indexing failed: \(index), error: \(error)")
+        index.status.accept(.error(SearchServiceError(underlyingError: error)))
+      }
     }
   }
 
