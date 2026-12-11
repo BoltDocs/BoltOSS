@@ -14,14 +14,9 @@
 // limitations under the License.
 //
 
-import Combine
-import Dispatch
-import ObjectiveC
-
 import GRDB
 import Logging
 
-import BoltCombineExtensions
 import BoltTypes
 import BoltUtils
 
@@ -53,99 +48,147 @@ struct DocsetIndexerWorker: LoggerProvider {
 
   }
 
-  private static var indexerQueue = DispatchQueue(
-    label: "app.BoltDocs.Bolt.DocsetIndexer",
-    qos: .userInitiated,
-    attributes: .concurrent
-  )
-
   static func createSearchIndex(
     withDatabaseQueue dbQueue: DatabaseQueue,
     dsIndexQueue dsIdxQueue: DatabaseQueue
   ) -> AsyncThrowingStream<Double, Error> {
-    return AsyncThrowingStream { continuation in
-      do {
-        try dbQueue.write { db in
-          try dsIdxQueue.read { dsIdxDB in
-            try db.create(table: "searchindex", ifNotExists: true) { table in
-              table.autoIncrementedPrimaryKey("id")
-              table.column("name", .integer)
-              table.column("type", .text)
-              table.column("path", .text)
-            }
+    return AsyncThrowingStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
+      let token = CancellationToken()
+      continuation.onTermination = { termination in
+        if case .cancelled = termination {
+          token.cancel()
+        }
+      }
 
-            if try dsIdxDB.tableExists("searchindex") {
-              let searchIndexCount = try SearchIndex.fetchCount(dsIdxDB)
-              let searchIndices = try SearchIndex.fetchCursor(dsIdxDB)
-              var currentCount = 0
-              while let searchIndex = try searchIndices.next() {
-                try Task.checkCancellation()
+      let indexingWork: (Database) throws -> Void = { db in
+        try dsIdxQueue.read { dsIdxDB in
+          if try dsIdxDB.tableExists("searchindex") {
+            let searchIndexCount = try SearchIndex.fetchCount(dsIdxDB)
+            let searchIndices = try SearchIndex.fetchCursor(dsIdxDB)
+            var currentCount = 0
+            while let searchIndex = try searchIndices.next() {
+              try token.checkCancellation()
+              do {
+                try searchIndex.insert(db)
+                currentCount += 1
+                continuation.yield(Double(currentCount) / Double(searchIndexCount))
+              } catch {
+                Self.logger.warning("Unable to insert index: \(String(describing: searchIndex))")
+              }
+            }
+          } else {
+            Self.logger.info("No searchindex table found, treating as zDash format.")
+
+            let zCount = try Int.fetchOne(
+              dsIdxDB,
+              sql:
+                """
+                SELECT COUNT(*)
+                FROM ztoken
+                """
+            )!
+
+            let zIndices = try ZIndex.fetchCursor(
+              dsIdxDB,
+              sql:
+                """
+                SELECT ztokenname AS name,
+                  ztypename AS type,
+                  zpath AS path,
+                  zanchor AS anchor
+                FROM ztoken
+                INNER JOIN ztokenmetainformation
+                  ON ztoken.zmetainformation = ztokenmetainformation.z_pk
+                INNER JOIN zfilepath
+                  ON ztokenmetainformation.zfile = zfilepath.z_pk
+                INNER JOIN ztokentype
+                  ON ztoken.ztokentype = ztokentype.z_pk
+                """
+            )
+
+            var currentCount = 0
+            while let zIndex = try zIndices.next() {
+              try token.checkCancellation()
+              if let searchIndex = zIndex.searchIndex {
                 do {
                   try searchIndex.insert(db)
                   currentCount += 1
-                  continuation.yield(Double(currentCount) / Double(searchIndexCount))
+                  continuation.yield(Double(currentCount) / Double(zCount))
                 } catch {
                   Self.logger.warning("Unable to insert index: \(String(describing: searchIndex))")
-                }
-              }
-            } else {
-              Self.logger.info("No searchindex table found, treating as zDash format.")
-
-              let zCount = try Int.fetchOne(
-                dsIdxDB,
-                sql:
-                  """
-                  SELECT COUNT(*)
-                  FROM ztoken
-                  """
-              )!
-
-              let zIndices = try ZIndex.fetchCursor(
-                dsIdxDB,
-                sql:
-                  """
-                  SELECT ztokenname AS name,
-                    ztypename AS type,
-                    zpath AS path,
-                    zanchor AS anchor
-                  FROM ztoken
-                  INNER JOIN ztokenmetainformation
-                    ON ztoken.zmetainformation = ztokenmetainformation.z_pk
-                  INNER JOIN zfilepath
-                    ON ztokenmetainformation.zfile = zfilepath.z_pk
-                  INNER JOIN ztokentype
-                    ON ztoken.ztokentype = ztokentype.z_pk
-                  """
-              )
-
-              var currentCount = 0
-              while let zIndex = try zIndices.next() {
-                try Task.checkCancellation()
-                if let searchIndex = zIndex.searchIndex {
-                  do {
-                    try searchIndex.insert(db)
-                    currentCount += 1
-                    continuation.yield(Double(currentCount) / Double(zCount))
-                  } catch {
-                    Self.logger.warning("Unable to insert index: \(String(describing: searchIndex))")
-                  }
                 }
               }
             }
           }
         }
-      } catch {
-        if error is CancellationError {
-          return
-        }
-        continuation.finish(throwing: error)
       }
-      continuation.finish()
+
+      do {
+        try dbQueue.write { db in
+          try db.create(table: "searchindex", ifNotExists: true) { table in
+            table.autoIncrementedPrimaryKey("id")
+            table.column("name", .integer)
+            table.column("type", .text)
+            table.column("path", .text)
+          }
+        }
+      } catch {
+        continuation.finish(throwing: error)
+        return
+      }
+
+      dbQueue.asyncWrite { db in
+        try token.checkCancellation()
+        try indexingWork(db)
+        try token.checkCancellation()
+      } completion: { _, result in
+        switch result {
+        case .success:
+          continuation.finish()
+        case let .failure(error):
+          if error is CancellationError {
+            continuation.finish()
+          } else {
+            continuation.finish(throwing: error)
+          }
+        }
+      }
     }
   }
 
   static func createQueryIndex(withDatabaseQueue dbQueue: DatabaseQueue) -> AsyncThrowingStream<Double, Error> {
-    return AsyncThrowingStream { continuation in
+    return AsyncThrowingStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
+      let token = CancellationToken()
+      continuation.onTermination = { termination in
+        if case .cancelled = termination {
+          token.cancel()
+        }
+      }
+
+      let indexingWork: (Database) throws -> Void = { db in
+        let searchCount = try SearchIndex.fetchCount(db)
+
+        let searchIndices = try SearchIndex.fetchCursor(db)
+
+        var currentCount = 0
+        while let searchIndex = try searchIndices.next() {
+          try token.checkCancellation()
+          if let queryIndex = searchIndex.generatedQueryIndex {
+            do {
+              try queryIndex.insert(db)
+              currentCount += 1
+
+              // TODO: more granular progress reporting
+              if currentCount.isMultiple(of: 100) {
+                continuation.yield(Double(currentCount) / Double(searchCount))
+              }
+            } catch {
+              Self.logger.warning("Unable to insert query index: \(String(describing: queryIndex))")
+            }
+          }
+        }
+      }
+
       do {
         try dbQueue.write { db in
           try db.create(virtualTable: "queryindex", using: FTS4()) { table in
@@ -155,36 +198,28 @@ struct DocsetIndexerWorker: LoggerProvider {
             table.column("suffixes")
             table.tokenizer = FTS3TokenizerDescriptor.unicode61(diacritics: .remove, tokenCharacters: ["`"])
           }
-
-          let searchCount = try SearchIndex.fetchCount(db)
-
-          let searchIndices = try SearchIndex.fetchCursor(db)
-
-          var currentCount = 0
-          while let searchIndex = try searchIndices.next() {
-            try Task.checkCancellation()
-            if let queryIndex = searchIndex.generatedQueryIndex {
-              do {
-                try queryIndex.insert(db)
-                currentCount += 1
-
-                // TODO: more granular progress reporting
-                if currentCount.isMultiple(of: 100) {
-                  continuation.yield(Double(currentCount) / Double(searchCount))
-                }
-              } catch {
-                Self.logger.warning("Unable to insert query index: \(String(describing: queryIndex))")
-              }
-            }
-          }
         }
       } catch {
-        if error is CombineExtensions.CancellationError {
-          return
-        }
         continuation.finish(throwing: error)
+        return
       }
-      continuation.finish()
+
+      dbQueue.asyncWrite { db in
+        try token.checkCancellation()
+        try indexingWork(db)
+        try token.checkCancellation()
+      } completion: { _, result in
+        switch result {
+        case .success:
+          continuation.finish()
+        case let .failure(error):
+          if error is CancellationError {
+            continuation.finish()
+          } else {
+            continuation.finish(throwing: error)
+          }
+        }
+      }
     }
   }
 

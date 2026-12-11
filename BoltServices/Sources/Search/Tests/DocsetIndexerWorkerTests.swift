@@ -87,4 +87,74 @@ final class DocsetIndexerWorkerTests: XCTestCase {
     )
   }
 
+  func testCreateSearchIndexCancellation() async throws {
+    let entryCount = 10000
+
+    let dsIdxQueue = try await makeIndexDatabase(entryCount: entryCount)
+    let dbQueue = try DatabaseQueue()
+
+    let progressReceived = XCTestExpectation(description: "received first progress")
+    let task = Task {
+      var signaled = false
+      for try await _ in DocsetIndexerWorker.createSearchIndex(withDatabaseQueue: dbQueue, dsIndexQueue: dsIdxQueue) where !signaled {
+        signaled = true
+        progressReceived.fulfill()
+      }
+    }
+
+    await fulfillment(of: [progressReceived], timeout: 5)
+
+    task.cancel()
+    try await task.value
+
+    let count = try await dbQueue.read { db in
+      try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM searchindex")
+    }
+
+    XCTAssertEqual(count, 0)
+  }
+
+  func testCreateQueryIndexCancellation() async throws {
+    let entryCount = 10000
+
+    let dbQueue = try await makeIndexDatabase(entryCount: entryCount)
+
+    let progressReceived = XCTestExpectation(description: "received first progress")
+    let task = Task {
+      var signaled = false
+      for try await _ in DocsetIndexerWorker.createQueryIndex(withDatabaseQueue: dbQueue) where !signaled {
+        signaled = true
+        progressReceived.fulfill()
+      }
+    }
+
+    await fulfillment(of: [progressReceived], timeout: 5)
+
+    task.cancel()
+    try await task.value
+
+    let count = try await dbQueue.read { db in
+      try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM queryindex")
+    }
+
+    XCTAssertEqual(count, 0)
+  }
+
+  private func makeIndexDatabase(entryCount: Int) async throws -> DatabaseQueue {
+    let queue = try DatabaseQueue()
+    try await queue.write { db in
+      try db.create(table: "searchindex") { table in
+        table.autoIncrementedPrimaryKey("id")
+        table.column("name", .text).notNull()
+        table.column("type", .text).notNull()
+        table.column("path", .text).notNull()
+      }
+      let statement = try db.makeStatement(sql: "INSERT INTO searchindex (name, type, path) VALUES (?, ?, ?)")
+      for idx in 1...entryCount {
+        try statement.execute(arguments: ["FunctionName_\(idx)", "func", "/docs/function_\(idx)"])
+      }
+    }
+    return queue
+  }
+
 }
