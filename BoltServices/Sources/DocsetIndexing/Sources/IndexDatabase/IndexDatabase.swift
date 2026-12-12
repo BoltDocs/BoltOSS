@@ -29,4 +29,25 @@ struct IndexDatabase: LoggerProvider {
     }
   }
 
+  static func createSearchIndexTable(db: Database) throws {
+    // version 1
+    try db.create(table: "searchindex", ifNotExists: true) { table in
+      table.autoIncrementedPrimaryKey("id")
+      table.column("name", .integer)
+      table.column("type", .text)
+      table.column("path", .text)
+    }
+  }
+
+  static func createQueryIndexTable(db: Database) throws {
+    // version 1
+    try db.create(virtualTable: "queryindex", using: FTS4()) { table in
+      table.column("search_id")
+      table.column("perfect")
+      table.column("prefix")
+      table.column("suffixes")
+      table.tokenizer = FTS3TokenizerDescriptor.unicode61(diacritics: .remove, tokenCharacters: ["`"])
+    }
+  }
+
 }
