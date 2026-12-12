@@ -191,7 +191,7 @@ extension SceneDelegate {
 
       let docsetTransferViewController = UIHostingController(
         rootView: SheetContainer {
-          NavigationView {
+          NavigationStack {
             LibraryTransferView()
           }
         }
