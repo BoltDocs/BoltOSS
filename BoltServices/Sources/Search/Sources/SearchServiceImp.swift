@@ -17,9 +17,12 @@
 import Combine
 import FactoryKit
 
+import BoltCombineExtensions
 import BoltDocsets
 import BoltTypes
 import BoltUtils
+
+import Logging
 
 final class SearchServiceImp: SearchService, LoggerProvider {
 

@@ -21,6 +21,7 @@ import UUIDShortener
 import BoltRxSwift
 import BoltSearchTestResources
 import BoltTypes
+import BoltUtils
 
 @testable import BoltSearch
 

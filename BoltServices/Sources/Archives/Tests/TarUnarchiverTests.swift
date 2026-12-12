@@ -19,6 +19,7 @@ import Testing
 
 import BoltArchivesTestResources
 import BoltTestingUtils
+import BoltUtils
 
 @testable import BoltArchives
 

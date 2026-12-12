@@ -17,8 +17,10 @@
 import Dispatch
 import FactoryKit
 import GRDB
+import Logging
 import Overture
 
+import BoltRxSwift
 import BoltUtils
 
 final actor DocsetIndexer: LoggerProvider {

@@ -18,7 +18,9 @@ import Foundation
 import WebKit
 
 import IssueReporting
+import Logging
 
+import BoltAppleDocumentation
 import BoltBrowserUIResources
 import BoltDocsets
 import BoltURLSchemes

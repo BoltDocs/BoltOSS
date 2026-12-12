@@ -17,6 +17,7 @@
 import UIKit
 import WebKit
 
+import Logging
 import Overture
 import RxCocoa
 import RxSwift

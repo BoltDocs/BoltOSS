@@ -20,6 +20,7 @@ import UIKit
 import Overture
 import SnapKit
 
+import BoltModuleExports
 import BoltUIFoundation
 import BoltUtils
 

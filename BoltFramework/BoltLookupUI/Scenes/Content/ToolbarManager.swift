@@ -18,6 +18,7 @@ import Combine
 import UIKit
 
 import Overture
+import SnapKit
 
 import BoltLocalizations
 import BoltModuleExports

@@ -16,6 +16,7 @@
 
 import SwiftUI
 
+import BoltLocalizations
 import BoltUIFoundation
 import BoltUtils
 

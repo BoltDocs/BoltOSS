@@ -21,6 +21,9 @@ import FactoryKit
 
 import BoltNetworkingTestStubs
 import BoltTestingUtils
+import BoltUtils
+
+@testable import BoltRepository
 
 class RepositoryTestCase: BaseTestCase {
 

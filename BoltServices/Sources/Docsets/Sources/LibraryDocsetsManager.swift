@@ -22,6 +22,7 @@ import BoltTypes
 import BoltUtils
 
 import FactoryKit
+import Logging
 
 public enum LibraryInstallationQueryResult: Hashable {
 

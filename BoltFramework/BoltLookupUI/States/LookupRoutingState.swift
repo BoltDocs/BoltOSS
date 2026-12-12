@@ -24,6 +24,7 @@ import RxSwift
 import BoltModuleExports
 import BoltRxSwift
 import BoltServices
+import BoltUIFoundation
 import BoltUtils
 import RoutableNavigation
 

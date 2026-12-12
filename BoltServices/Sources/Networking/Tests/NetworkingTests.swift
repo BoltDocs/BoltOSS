@@ -19,6 +19,7 @@ import Foundation
 import XCTest
 
 import BoltTypes
+import BoltUtils
 
 @testable import BoltNetworking
 

@@ -19,6 +19,7 @@ import Dispatch
 import ObjectiveC
 
 import GRDB
+import Logging
 
 import BoltCombineExtensions
 import BoltTypes

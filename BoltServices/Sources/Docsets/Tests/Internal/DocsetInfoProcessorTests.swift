@@ -23,6 +23,7 @@ import FactoryKit
 import BoltDocsetsTestResources
 import BoltTestingUtils
 import BoltTypes
+import BoltUtils
 
 final class DocsetInfoProcessorTests: XCTestCase {
 

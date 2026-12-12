@@ -17,6 +17,8 @@
 import Combine
 import Foundation
 
+import Logging
+
 import BoltCombineExtensions
 import BoltUtils
 

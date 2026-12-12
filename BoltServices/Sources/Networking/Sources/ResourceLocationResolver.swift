@@ -17,6 +17,7 @@
 import Foundation
 
 import BoltTypes
+import BoltUtils
 
 import FactoryKit
 

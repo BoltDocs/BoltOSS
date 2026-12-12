@@ -20,6 +20,7 @@ import BoltModuleExports
 import BoltRxSwift
 import BoltSearch
 import BoltTypes
+import BoltUIFoundation
 
 import FactoryKit
 import SnapKit

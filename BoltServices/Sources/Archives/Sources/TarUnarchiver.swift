@@ -19,6 +19,7 @@ import Foundation
 import ObjectiveC
 
 import Gzip
+import Logging
 import SWCompressionTAR
 import UUIDShortener
 

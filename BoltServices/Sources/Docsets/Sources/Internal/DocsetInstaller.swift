@@ -19,6 +19,7 @@ import Foundation
 
 import FactoryKit
 import GRDB
+import Logging
 import Overture
 
 import BoltCombineExtensions

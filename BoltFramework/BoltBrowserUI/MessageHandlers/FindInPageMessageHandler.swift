@@ -19,6 +19,8 @@ import WebKit
 
 import BoltUtils
 
+import Logging
+
 protocol FindInPageMessageHandlerDelegate: AnyObject {
 
   func findInPageHandler(_: FindInPageMessageHandler, didUpdateCurrentResult: Int)

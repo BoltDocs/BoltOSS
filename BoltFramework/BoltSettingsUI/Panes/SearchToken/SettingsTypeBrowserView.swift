@@ -20,6 +20,7 @@ import UIKit
 import BoltLocalizations
 import BoltTypes
 import BoltUIFoundation
+import BoltUtils
 
 struct SettingsTypeBrowserView: UIViewControllerRepresentable {
 

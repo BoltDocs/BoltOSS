@@ -19,6 +19,7 @@ import Foundation
 import BoltUtils
 
 import FactoryKit
+import Logging
 
 public extension Container {
 

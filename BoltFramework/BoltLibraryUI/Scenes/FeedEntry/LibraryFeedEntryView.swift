@@ -20,6 +20,7 @@ import SwiftUI
 import FactoryKit
 import RxCombine
 
+import BoltCombineExtensions
 import BoltLocalizations
 import BoltServices
 import BoltUIFoundation

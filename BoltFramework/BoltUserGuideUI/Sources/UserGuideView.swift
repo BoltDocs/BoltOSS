@@ -24,6 +24,7 @@ import RxSwift
 import RxWebKit
 
 import BoltLocalizations
+import BoltServices
 import BoltUIFoundation
 import BoltUserGuide
 import BoltUserGuideUIResources

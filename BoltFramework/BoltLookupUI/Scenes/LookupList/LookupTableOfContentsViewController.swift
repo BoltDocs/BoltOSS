@@ -18,6 +18,7 @@ import UIKit
 
 import BoltModuleExports
 import BoltRxSwift
+import BoltUIFoundation
 
 final class LookupTableOfContentsViewController: UINavigationController, HasDisposeBag {
 

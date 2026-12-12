@@ -18,6 +18,7 @@ import UIKit
 
 import IssueReporting
 import Overture
+import SnapKit
 
 import RxCocoa
 import RxSwift

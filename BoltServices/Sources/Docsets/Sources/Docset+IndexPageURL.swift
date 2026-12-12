@@ -20,6 +20,7 @@ import FactoryKit
 
 import BoltTypes
 import BoltURLSchemes
+import BoltUtils
 
 public extension Docset {
 

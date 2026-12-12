@@ -16,6 +16,7 @@
 
 #if targetEnvironment(macCatalyst)
 
+import Combine
 import Foundation
 import XCTest
 
@@ -24,6 +25,7 @@ import FactoryKit
 @testable import BoltDocsets
 @testable import BoltRepository
 
+import BoltCombineExtensions
 import BoltTestingUtils
 import BoltTypes
 import BoltUtils

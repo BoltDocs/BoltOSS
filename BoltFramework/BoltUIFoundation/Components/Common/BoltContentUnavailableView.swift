@@ -16,6 +16,8 @@
 
 import SwiftUI
 
+import BoltLocalizations
+
 public struct BoltContentUnavailableViewConfiguration {
 
   public var image: UIImage

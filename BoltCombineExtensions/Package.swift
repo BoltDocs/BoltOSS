@@ -44,7 +44,10 @@ let package = Package(
         "BoltUtils",
       ],
       path: "./Sources",
-      swiftSettings: [.unsafeFlags(["-warn-soft-deprecated"])]
+      swiftSettings: [
+        .unsafeFlags(["-warn-soft-deprecated"]),
+        .enableUpcomingFeature("MemberImportVisibility"),
+      ]
     ),
   ]
 )

@@ -20,8 +20,10 @@ import XCTest
 import FactoryKit
 
 import BoltDocsetsTestResources
+import BoltSearch
 import BoltTypes
 import BoltUtils
+import BoltUtilsTesting
 
 @testable import BoltDocsets
 
