@@ -103,6 +103,7 @@
 		6BD55A852AC65EE00096ACB9 /* BoltRxSwift */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = BoltRxSwift; sourceTree = "<group>"; };
 		6BDA6C2E2827D30700D932FD /* BoltServices */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = BoltServices; sourceTree = "<group>"; };
 		6BE3738B28BA836000B18B0C /* BoltUnitTests.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; name = BoltUnitTests.xctestplan; path = Bolt/BoltUnitTests.xctestplan; sourceTree = "<group>"; };
+		6BF5936430CBC74400E37AEC /* BoltDocsetIndexBuilder */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = BoltDocsetIndexBuilder; sourceTree = "<group>"; };
 		712FC48F2517185700C31537 /* BoltDebug.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BoltDebug.entitlements; sourceTree = "<group>"; };
 		715F6A26247B65F700AB1300 /* Bolt.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Bolt.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		715F6A37247B65FA00AB1300 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -222,6 +223,7 @@
 				6B73324F2F3043F900D3B39D /* BoltAppKitBridgeRuntime */,
 				6B81CE322D0EA2AF00908962 /* BoltPreviewApp */,
 				6B81CE432D0EA2B000908962 /* BoltPreviewTests */,
+				6BF5936430CBC74400E37AEC /* BoltDocsetIndexBuilder */,
 				715F6A27247B65F700AB1300 /* Products */,
 				716E2A1826DB29A0002DE710 /* Frameworks */,
 			);
