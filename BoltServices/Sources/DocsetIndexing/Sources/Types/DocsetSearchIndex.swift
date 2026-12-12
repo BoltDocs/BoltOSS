@@ -73,11 +73,11 @@ public final class DocsetSearchIndex: Sendable, CustomStringConvertible, LoggerP
 
   private let indexDBPath: String
 
-  package convenience init(docset: Docset) async {
+  public convenience init(docset: Docset) async {
     await self.init(docsetPath: docset.path, identifier: docset.identifier)
   }
 
-  package init(docsetPath: String, identifier: String) async {
+  public init(docsetPath: String, identifier: String) async {
     self.docsetPath = docsetPath
     self.identifier = identifier
 

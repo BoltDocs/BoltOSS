@@ -14,6 +14,8 @@
 // limitations under the License.
 //
 
+#if canImport(UIKit)
+
 import UIKit
 
 import RxCocoa
@@ -45,3 +47,5 @@ public extension Reactive where Base: UITraitChangeObservable & UITraitEnvironme
   }
 
 }
+
+#endif
