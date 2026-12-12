@@ -16,18 +16,17 @@
 
 import XCTest
 
-import UUIDShortener
-
+import BoltDocsetIndexing
 import BoltRxSwift
 import BoltSearchTestResources
-import BoltTypes
 import BoltUtils
 
 @testable import BoltSearch
 
-final class DocsetIndexerTests: XCTestCase {
+@MainActor
+final class DocsetIndexingQueueTests: XCTestCase {
 
-  func testDocsetIndexerQueue() async throws {
+  func testDocsetIndexingQueue() async throws {
     let fileManager = FileManager.default
 
     let tmpDir = NSTemporaryDirectory().appendingPathComponent(UUID().uuidString)
@@ -56,9 +55,8 @@ final class DocsetIndexerTests: XCTestCase {
       let docsetPath = tmpDir.appendingPathComponent("Bash_\(idx).docset")
       let index = await DocsetSearchIndex(docsetPath: docsetPath, identifier: "Bash_\(idx)")
       let expectation = XCTestExpectation(description: "index \(idx) completes")
-      index.status
-        .subscribe(on: MainScheduler.instance)
-        .subscribe { status in
+      index.statusDriver
+        .drive { status in
           if case .ready = status {
             expectation.fulfill()
           }
@@ -68,10 +66,10 @@ final class DocsetIndexerTests: XCTestCase {
       indices.append(index)
     }
 
-    let docsetIndexer = DocsetIndexer(maxConcurrentTasks: 1)
+    let indexingQueue = DocsetIndexingQueue(maxConcurrentTasks: 1)
 
     for index in indices {
-      await docsetIndexer.addSearchIndexToQueue(index)
+      await indexingQueue.addSearchIndexToQueue(index)
     }
 
     await fulfillment(of: expectations, timeout: 5, enforceOrder: true)

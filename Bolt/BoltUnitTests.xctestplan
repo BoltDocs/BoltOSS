@@ -64,6 +64,13 @@
     {
       "target" : {
         "containerPath" : "container:BoltServices",
+        "identifier" : "BoltDocsetIndexingTests",
+        "name" : "BoltDocsetIndexingTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:BoltServices",
         "identifier" : "BoltSearchTests",
         "name" : "BoltSearchTests"
       }

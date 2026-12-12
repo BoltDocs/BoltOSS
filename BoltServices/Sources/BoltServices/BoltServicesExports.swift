@@ -15,6 +15,7 @@
 //
 
 @_exported import BoltDatabase
+@_exported import BoltDocsetIndexing
 @_exported import BoltDocsets
 @_exported import BoltRepository
 @_exported import BoltSearch

@@ -22,6 +22,7 @@ import PackageDescription
 
 let products: [Product] = [
   .library(name: "BoltServices", targets: ["BoltServices"]),
+  .library(name: "BoltDocsetIndexing", targets: ["BoltDocsetIndexing"]),
 ]
 
 struct Dependencies {
@@ -127,13 +128,28 @@ let moduleTargets: [Target] = [
     publicHeadersPath: "./Assets/include"
   ),
   .target(
-    name: "BoltSearch",
+    name: "BoltDocsetIndexing",
     dependencies: [
       Dependencies.GRDB,
       Dependencies.Overture,
-      "BoltCombineExtensions",
-      "BoltDocsets",
       "BoltRxSwift",
+      "BoltTypes",
+      "BoltUtils",
+    ],
+    path: "./Sources/DocsetIndexing/Sources",
+    swiftSettings: [
+      .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
+      .swiftLanguageMode(.v5),
+    ]
+  ),
+  .target(
+    name: "BoltSearch",
+    dependencies: [
+      Dependencies.GRDB,
+      "BoltCombineExtensions",
+      "BoltDocsetIndexing",
+      "BoltDocsets",
       "BoltTypes",
       "BoltUtils",
     ],
@@ -172,6 +188,7 @@ let moduleTargets: [Target] = [
       "BoltUtils",
       "BoltArchives",
       "BoltDatabase",
+      "BoltDocsetIndexing",
       "BoltDocsets",
       "BoltRepository",
       "BoltRxSwift",
@@ -277,8 +294,25 @@ let testTargets: [Target] = [
     swiftSettings: [.enableUpcomingFeature("MemberImportVisibility")]
   ),
   .testTarget(
+    name: "BoltDocsetIndexingTests",
+    dependencies: [Dependencies.GRDB, "BoltDocsetIndexing"],
+    path: "./Sources/DocsetIndexing/Tests",
+    swiftSettings: [
+      .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
+      .swiftLanguageMode(.v5),
+    ]
+  ),
+  .testTarget(
     name: "BoltSearchTests",
-    dependencies: ["BoltSearch", "BoltSearchTestResources", "BoltTestingUtils"],
+    dependencies: [
+      Dependencies.GRDB,
+      "BoltDocsetIndexing",
+      "BoltRxSwift",
+      "BoltSearch",
+      "BoltSearchTestResources",
+      "BoltUtils",
+    ],
     path: "./Sources/Search/Tests",
     exclude: ["Bundle+BoltSearchTests.swift"],
     swiftSettings: [

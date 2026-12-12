@@ -16,7 +16,7 @@
 
 import Foundation
 
-extension String {
+package extension String {
 
   func makeQueryPerfect() -> String {
     // ASCII tokenization, quoting with '`'

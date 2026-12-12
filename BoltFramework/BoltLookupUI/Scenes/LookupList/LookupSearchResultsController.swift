@@ -16,6 +16,7 @@
 
 import UIKit
 
+import BoltDocsetIndexing
 import BoltModuleExports
 import BoltRxSwift
 import BoltSearch
