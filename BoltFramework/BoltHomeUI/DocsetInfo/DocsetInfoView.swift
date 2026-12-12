@@ -14,10 +14,12 @@
 // limitations under the License.
 //
 
+import Combine
 import SwiftUI
 
 import FactoryKit
 import IssueReporting
+import Logging
 
 import BoltDatabase
 import BoltLocalizations

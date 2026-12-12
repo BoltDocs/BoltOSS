@@ -22,6 +22,8 @@ import Overture
 import SnapKit
 
 import BoltDocsets
+import BoltLocalizations
+import BoltTypes
 import BoltUtils
 
 private final class ItemButton: UIButton {

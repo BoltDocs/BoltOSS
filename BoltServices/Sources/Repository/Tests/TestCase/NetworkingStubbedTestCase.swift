@@ -19,8 +19,11 @@ import XCTest
 
 import FactoryKit
 
+import BoltNetworking
 import BoltNetworkingTestStubs
 import BoltUtils
+
+@testable import BoltRepository
 
 // swiftlint:disable:next final_test_case
 class NetworkingStubbedTestCase: XCTestCase, StubbedNetworkingDelegate {

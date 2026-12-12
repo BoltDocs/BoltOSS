@@ -18,6 +18,7 @@ import Foundation
 import SwiftUI
 
 import BoltLibraryUIResources
+import BoltLocalizations
 import BoltTypes
 import BoltUIFoundation
 import BoltUtils

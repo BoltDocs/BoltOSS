@@ -16,6 +16,7 @@
 
 import Foundation
 
+import Logging
 import SwiftyJSON
 
 import BoltTypesAssets

@@ -18,6 +18,7 @@ import Combine
 import Foundation
 
 import GRDB
+import Logging
 import Overture
 
 import BoltCombineExtensions

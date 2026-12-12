@@ -17,6 +17,8 @@
 import Foundation
 import WebKit
 
+import Logging
+
 import BoltUtils
 
 protocol AppleDocMessageHandlerDelegate: AnyObject {

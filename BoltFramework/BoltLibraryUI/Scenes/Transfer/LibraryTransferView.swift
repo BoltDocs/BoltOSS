@@ -14,6 +14,7 @@
 // limitations under the License.
 //
 
+import Combine
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -26,6 +27,7 @@ import BoltUserGuideUI
 import BoltUtils
 
 import FactoryKit
+import Logging
 
 private enum UnsupportedLocalDocsetPlatformFamily: String {
 

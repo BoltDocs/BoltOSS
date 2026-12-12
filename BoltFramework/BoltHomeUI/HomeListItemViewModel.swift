@@ -19,7 +19,9 @@ import UIKit
 import FactoryKit
 
 import BoltDocsets
+import BoltLocalizations
 import BoltTypes
+import BoltUIFoundation
 
 struct HomeListItemViewModel {
 

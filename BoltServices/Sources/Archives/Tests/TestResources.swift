@@ -16,6 +16,8 @@
 
 import Foundation
 
+import Gzip
+
 import BoltArchivesTestResources
 import BoltUtils
 

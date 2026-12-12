@@ -17,6 +17,8 @@
 import Combine
 import Foundation
 
+import RxCombine
+
 import BoltCombineExtensions
 import BoltModuleExports
 

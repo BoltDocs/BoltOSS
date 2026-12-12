@@ -18,6 +18,7 @@ import FactoryKit
 import RxCocoa
 import RxSwift
 
+import BoltModuleExports
 import BoltRxSwift
 import BoltServices
 import BoltUIFoundation

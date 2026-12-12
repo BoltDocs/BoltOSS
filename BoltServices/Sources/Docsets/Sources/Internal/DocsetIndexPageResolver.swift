@@ -18,10 +18,10 @@ import Foundation
 
 import BoltArchives
 import BoltTypes
-
 import BoltUtils
 
 import GRDB
+import Logging
 
 protocol DocsetIndexPageResolverPathMatcher {
   func findFirstMatchInPaths(_ paths: [String]) -> String?

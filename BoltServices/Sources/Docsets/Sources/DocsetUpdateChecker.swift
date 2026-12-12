@@ -17,6 +17,7 @@
 import Combine
 
 import FactoryKit
+import Logging
 
 import BoltRepository
 import BoltTypes

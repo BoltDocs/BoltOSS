@@ -25,7 +25,10 @@ let libraryTargets: [Target] = [
     name: "BoltAppKitBridge",
     dependencies: [.product(name: "FactoryKit", package: "Factory")],
     path: "./BoltAppKitBridge",
-    swiftSettings: [.unsafeFlags(["-warn-soft-deprecated"])]
+    swiftSettings: [
+      .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
+    ]
   ),
   .target(
     name: "BoltBrowserUI",
@@ -41,6 +44,7 @@ let libraryTargets: [Target] = [
     exclude: ["Assets", "Bundle+BoltBrowserUI.swift", "Tests"],
     swiftSettings: [
       .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
       .swiftLanguageMode(.v5),
     ]
   ),
@@ -51,7 +55,8 @@ let libraryTargets: [Target] = [
     sources: ["Bundle+BoltBrowserUI.swift"],
     resources: [
       .copy("./Assets/."),
-    ]
+    ],
+    swiftSettings: [.enableUpcomingFeature("MemberImportVisibility")]
   ),
   .target(
     name: "BoltHomeUI",
@@ -64,6 +69,7 @@ let libraryTargets: [Target] = [
     path: "./BoltHomeUI",
     swiftSettings: [
       .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
       .swiftLanguageMode(.v5),
     ]
   ),
@@ -74,7 +80,10 @@ let libraryTargets: [Target] = [
       "BoltServices",
     ],
     path: "./BoltModuleExports",
-    swiftSettings: [.unsafeFlags(["-warn-soft-deprecated"])]
+    swiftSettings: [
+      .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
+    ]
   ),
   .target(
     name: "BoltLibraryUI",
@@ -90,6 +99,7 @@ let libraryTargets: [Target] = [
     exclude: ["Assets", "Tests"],
     swiftSettings: [
       .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
       .swiftLanguageMode(.v5),
     ]
   ),
@@ -98,7 +108,8 @@ let libraryTargets: [Target] = [
     path: "./BoltLibraryUI/Assets",
     resources: [
       .process("Assets.xcassets"),
-    ]
+    ],
+    swiftSettings: [.enableUpcomingFeature("MemberImportVisibility")]
   ),
   .target(
     name: "BoltLookupUI",
@@ -115,6 +126,7 @@ let libraryTargets: [Target] = [
     exclude: ["Bundle+BoltLookupUI.swift", "Scenes/LookupList/Cell/EntryCell.xib"],
     swiftSettings: [
       .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
       .swiftLanguageMode(.v5),
     ]
   ),
@@ -124,7 +136,8 @@ let libraryTargets: [Target] = [
     sources: ["Bundle+BoltLookupUI.swift"],
     resources: [
       .process("Scenes/LookupList/Cell/EntryCell.xib"),
-    ]
+    ],
+    swiftSettings: [.enableUpcomingFeature("MemberImportVisibility")]
   ),
   .target(
     name: "BoltSettingsUI",
@@ -137,6 +150,7 @@ let libraryTargets: [Target] = [
     path: "./BoltSettingsUI",
     swiftSettings: [
       .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
       .swiftLanguageMode(.v5),
     ]
   ),
@@ -155,6 +169,7 @@ let libraryTargets: [Target] = [
     exclude: ["Assets"],
     swiftSettings: [
       .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
       .swiftLanguageMode(.v5),
     ]
   ),
@@ -163,7 +178,8 @@ let libraryTargets: [Target] = [
     path: "./BoltUIFoundation/Assets",
     resources: [
       .process("Assets.xcassets"),
-    ]
+    ],
+    swiftSettings: [.enableUpcomingFeature("MemberImportVisibility")]
   ),
   .target(
     name: "BoltUserGuideUI",
@@ -173,14 +189,18 @@ let libraryTargets: [Target] = [
       "BoltUserGuideUIResources",
     ],
     path: "./BoltUserGuideUI/Sources",
-    swiftSettings: [.unsafeFlags(["-warn-soft-deprecated"])]
+    swiftSettings: [
+      .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
+    ]
   ),
   .target(
     name: "BoltUserGuideUIResources",
     path: "./BoltUserGuideUI/Resources",
     resources: [
       .copy("./user-guides"),
-    ]
+    ],
+    swiftSettings: [.enableUpcomingFeature("MemberImportVisibility")]
   ),
 ]
 
@@ -195,19 +215,26 @@ let testTargets: [Target] = [
     ],
     path: "./BoltBrowserUI/Tests",
     exclude: ["Bundle+BoltBrowserUITests.swift", "TestResources"],
-    swiftSettings: [.unsafeFlags(["-warn-soft-deprecated"])]
+    swiftSettings: [
+      .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
+    ]
   ),
   .target(
     name: "BoltBrowserUITestResources",
     path: "./BoltBrowserUI/Tests",
     sources: ["Bundle+BoltBrowserUITests.swift"],
-    resources: [.copy("./TestResources")]
+    resources: [.copy("./TestResources")],
+    swiftSettings: [.enableUpcomingFeature("MemberImportVisibility")]
   ),
   .testTarget(
     name: "BoltLibraryUITests",
     dependencies: ["BoltLibraryUI", "BoltServices"],
     path: "./BoltLibraryUI/Tests",
-    swiftSettings: [.unsafeFlags(["-warn-soft-deprecated"])]
+    swiftSettings: [
+      .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
+    ]
   ),
 ]
 
@@ -231,6 +258,7 @@ let frameworkTargets: [Target] = {
       exclude: ["Assets"],
       swiftSettings: [
         .unsafeFlags(["-warn-soft-deprecated"]),
+        .enableUpcomingFeature("MemberImportVisibility"),
         .swiftLanguageMode(.v5),
       ]
     ),
@@ -239,7 +267,8 @@ let frameworkTargets: [Target] = {
       path: "./BoltFramework/Assets",
       resources: [
         .process("Assets.xcassets"),
-      ]
+      ],
+      swiftSettings: [.enableUpcomingFeature("MemberImportVisibility")]
     ),
   ]
 }()

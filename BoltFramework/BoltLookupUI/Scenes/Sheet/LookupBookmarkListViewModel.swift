@@ -19,6 +19,7 @@
 import Foundation
 
 import FactoryKit
+import Logging
 import RxCombine
 
 import BoltModuleExports

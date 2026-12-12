@@ -27,6 +27,7 @@ import BoltUtils
 
 import FactoryKit
 import IssueReporting
+import Logging
 
 public class BoltFramework: LoggerProvider {
 

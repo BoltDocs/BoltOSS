@@ -16,6 +16,8 @@
 
 import UIKit
 
+import BoltUtils
+
 public extension UIApplication {
 
   var keyWindowOfActiveScene: UIWindow? {

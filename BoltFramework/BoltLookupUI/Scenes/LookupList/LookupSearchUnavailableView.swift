@@ -19,6 +19,7 @@ import SwiftUI
 
 import RxCombine
 
+import BoltCombineExtensions
 import BoltLocalizations
 import BoltSearch
 import BoltUIFoundation

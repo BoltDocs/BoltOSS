@@ -53,17 +53,26 @@ let package = Package(
       ],
       path: "./Sources",
       exclude: ["Overture", "Testing"],
-      swiftSettings: [.unsafeFlags(["-warn-soft-deprecated"])]
+      swiftSettings: [
+        .unsafeFlags(["-warn-soft-deprecated"]),
+        .enableUpcomingFeature("MemberImportVisibility"),
+      ]
     ),
     .target(
       name: "BoltUtilsTesting",
       path: "./Sources/Testing",
-      swiftSettings: [.unsafeFlags(["-warn-soft-deprecated"])]
+      swiftSettings: [
+        .unsafeFlags(["-warn-soft-deprecated"]),
+        .enableUpcomingFeature("MemberImportVisibility"),
+      ]
     ),
     .target(
       name: "Overture",
       path: "./Sources/Overture",
-      swiftSettings: [.unsafeFlags(["-warn-soft-deprecated"])]
+      swiftSettings: [
+        .unsafeFlags(["-warn-soft-deprecated"]),
+        .enableUpcomingFeature("MemberImportVisibility"),
+      ]
     ),
   ]
 )

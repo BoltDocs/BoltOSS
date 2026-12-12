@@ -21,6 +21,7 @@ import BoltTypes
 import BoltUtils
 
 import FactoryKit
+import Logging
 
 enum LibraryDocsetsManagerError: Error {
 

@@ -19,6 +19,7 @@ import SwiftUI
 
 import FactoryKit
 
+import BoltCombineExtensions
 import BoltDocsets
 import BoltLocalizations
 import BoltTypes

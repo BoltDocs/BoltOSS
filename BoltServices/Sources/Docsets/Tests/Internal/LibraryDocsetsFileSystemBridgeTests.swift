@@ -21,6 +21,7 @@ import XCTest
 
 import BoltDocsetsTestResources
 import BoltTypes
+import BoltUtils
 
 import FactoryKit
 

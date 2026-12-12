@@ -57,6 +57,7 @@ let moduleTargets: [Target] = [
     path: "./Sources/Archives/Sources",
     swiftSettings: [
       .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
       .swiftLanguageMode(.v5),
     ]
   ),
@@ -66,6 +67,7 @@ let moduleTargets: [Target] = [
     path: "./Sources/Networking/Sources",
     swiftSettings: [
       .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
       .swiftLanguageMode(.v5),
     ]
   ),
@@ -75,9 +77,10 @@ let moduleTargets: [Target] = [
     path: "./Sources/Database/Sources",
     swiftSettings: [
       .unsafeFlags(["-warn-soft-deprecated"]),
-      .swiftLanguageMode(.v5),
       // https://swiftpackageindex.com/groue/grdb.swift/v7.12.0/documentation/grdb/swiftconcurrency#Shorthand-Closure-Notation
       .enableUpcomingFeature("InferSendableFromCaptures"),
+      .enableUpcomingFeature("MemberImportVisibility"),
+      .swiftLanguageMode(.v5),
     ]
   ),
   .target(
@@ -86,6 +89,7 @@ let moduleTargets: [Target] = [
     path: "./Sources/Docsets/Sources",
     swiftSettings: [
       .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
       .swiftLanguageMode(.v5),
     ]
   ),
@@ -95,6 +99,7 @@ let moduleTargets: [Target] = [
     path: "./Sources/Repository/Sources",
     swiftSettings: [
       .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
       .swiftLanguageMode(.v5),
     ]
   ),
@@ -110,6 +115,7 @@ let moduleTargets: [Target] = [
     exclude: ["Assets", "Resources"],
     swiftSettings: [
       .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
       .swiftLanguageMode(.v5),
     ]
   ),
@@ -126,6 +132,7 @@ let moduleTargets: [Target] = [
     path: "./Sources/Search/Sources",
     swiftSettings: [
       .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
       .swiftLanguageMode(.v5),
     ]
   ),
@@ -135,6 +142,7 @@ let moduleTargets: [Target] = [
     path: "./Sources/URLSchemes",
     swiftSettings: [
       .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
       .swiftLanguageMode(.v5),
     ]
   ),
@@ -145,7 +153,10 @@ let moduleTargets: [Target] = [
       "BoltTypes",
     ],
     path: "./Sources/UserGuide",
-    swiftSettings: [.unsafeFlags(["-warn-soft-deprecated"])]
+    swiftSettings: [
+      .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
+    ]
   ),
   .target(
     name: "BoltServices",
@@ -164,6 +175,7 @@ let moduleTargets: [Target] = [
     path: "./Sources/BoltServices",
     swiftSettings: [
       .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
       .swiftLanguageMode(.v5),
     ]
   ),
@@ -176,6 +188,7 @@ let testingUtils: [Target] = [
     path: "./Sources/Testing",
     swiftSettings: [
       .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
       .swiftLanguageMode(.v5),
     ]
   ),
@@ -185,6 +198,7 @@ let testingUtils: [Target] = [
     path: "./Sources/Networking/TestStubs",
     swiftSettings: [
       .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
       .swiftLanguageMode(.v5),
     ]
   ),
@@ -196,25 +210,35 @@ let testTargets: [Target] = [
     dependencies: ["BoltTestingUtils", "BoltArchives", "BoltArchivesTestResources"],
     path: "./Sources/Archives/Tests",
     exclude: ["Bundle+BoltArchivesTests.swift", "TestResources"],
-    swiftSettings: [.unsafeFlags(["-warn-soft-deprecated"])]
+    swiftSettings: [
+      .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
+    ]
   ),
   .target(
     name: "BoltArchivesTestResources",
     path: "./Sources/Archives/Tests",
     sources: ["Bundle+BoltArchivesTests.swift"],
-    resources: [.copy("./TestResources")]
+    resources: [.copy("./TestResources")],
+    swiftSettings: [.enableUpcomingFeature("MemberImportVisibility")]
   ),
   .testTarget(
     name: "BoltDatabaseTests",
     dependencies: [Dependencies.GRDB, "BoltDatabase"],
     path: "./Sources/Database/Tests",
-    swiftSettings: [.unsafeFlags(["-warn-soft-deprecated"])]
+    swiftSettings: [
+      .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
+    ]
   ),
   .testTarget(
     name: "BoltNetworkingTests",
     dependencies: ["BoltNetworking"],
     path: "./Sources/Networking/Tests",
-    swiftSettings: [.unsafeFlags(["-warn-soft-deprecated"])]
+    swiftSettings: [
+      .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
+    ]
   ),
   .testTarget(
     name: "BoltRepositoryTests",
@@ -222,6 +246,7 @@ let testTargets: [Target] = [
     path: "./Sources/Repository/Tests",
     swiftSettings: [
       .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
       .swiftLanguageMode(.v5),
     ]
   ),
@@ -232,6 +257,7 @@ let testTargets: [Target] = [
     exclude: ["Bundle+BoltDocsetsTests.swift"],
     swiftSettings: [
       .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
       .swiftLanguageMode(.v5),
     ]
   ),
@@ -239,7 +265,8 @@ let testTargets: [Target] = [
     name: "BoltDocsetsTestResources",
     path: "./Sources/Docsets",
     sources: ["Tests/Bundle+BoltDocsetsTests.swift"],
-    resources: [.copy("./TestResources")]
+    resources: [.copy("./TestResources")],
+    swiftSettings: [.enableUpcomingFeature("MemberImportVisibility")]
   ),
   .testTarget(
     name: "BoltSearchTests",
@@ -248,6 +275,7 @@ let testTargets: [Target] = [
     exclude: ["Bundle+BoltSearchTests.swift"],
     swiftSettings: [
       .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
       .swiftLanguageMode(.v5),
     ]
   ),
@@ -255,7 +283,8 @@ let testTargets: [Target] = [
     name: "BoltSearchTestResources",
     path: "./Sources/Search",
     sources: ["Tests/Bundle+BoltSearchTests.swift"],
-    resources: [.copy("./TestResources")]
+    resources: [.copy("./TestResources")],
+    swiftSettings: [.enableUpcomingFeature("MemberImportVisibility")]
   ),
 ]
 

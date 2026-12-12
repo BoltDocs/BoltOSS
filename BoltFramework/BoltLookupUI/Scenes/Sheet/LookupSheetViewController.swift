@@ -17,6 +17,7 @@
 import UIKit
 
 import BoltModuleExports
+import BoltServices
 import BoltTypes
 import BoltUIFoundation
 import BoltUtils

@@ -15,10 +15,11 @@
 //
 
 import FactoryKit
-import RxCocoa
-import RxSwift
 
-import BoltServices
+import BoltModuleExports
+import BoltRxSwift
+import BoltSearch
+import BoltTypes
 import BoltUIFoundation
 import RoutableNavigation
 

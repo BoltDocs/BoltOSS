@@ -18,6 +18,7 @@ import Foundation
 import XCTest
 
 import BoltDocsetsTestResources
+import BoltUtils
 
 @testable import BoltDocsets
 

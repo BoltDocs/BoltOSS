@@ -16,6 +16,12 @@
 
 import Foundation
 
+#if os(iOS)
+import UIKit
+#else
+import AppKit
+#endif
+
 public extension PlatformColor {
 
   convenience init?(hexString: String, alpha: CGFloat = 1.0) {

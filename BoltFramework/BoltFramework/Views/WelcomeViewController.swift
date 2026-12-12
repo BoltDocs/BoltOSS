@@ -19,6 +19,7 @@ import UIKit
 
 import SnapKit
 
+import BoltLocalizations
 import BoltUIFoundation
 
 private struct WelcomeView: View {

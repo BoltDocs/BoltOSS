@@ -51,7 +51,10 @@ let package = Package(
         .product(name: "BoltUtils", package: "BoltUtils"),
       ],
       path: "./Sources",
-      swiftSettings: [.unsafeFlags(["-warn-soft-deprecated"])]
+      swiftSettings: [
+        .unsafeFlags(["-warn-soft-deprecated"]),
+        .enableUpcomingFeature("MemberImportVisibility"),
+      ]
     ),
   ]
 )
