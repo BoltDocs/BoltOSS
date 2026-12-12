@@ -18,6 +18,7 @@ import Combine
 import FactoryKit
 
 import BoltCombineExtensions
+import BoltDocsetIndexing
 import BoltDocsets
 import BoltTypes
 import BoltUtils
@@ -29,7 +30,7 @@ final class SearchServiceImp: SearchService, LoggerProvider {
   @Injected(\.libraryDocsetsManager)
   private var libraryDocsetsManager: LibraryDocsetsManager
 
-  private let docsetIndexer = DocsetIndexer(maxConcurrentTasks: 1)
+  private let indexingQueue = DocsetIndexingQueue(maxConcurrentTasks: 1)
 
   private var searchIndices = [String: DocsetSearchIndex]()
 
@@ -87,7 +88,7 @@ final class SearchServiceImp: SearchService, LoggerProvider {
   }
 
   func queueToCreateSearchIndex(_ index: DocsetSearchIndex) async {
-    await docsetIndexer.addSearchIndexToQueue(index)
+    await indexingQueue.addSearchIndexToQueue(index)
   }
 
 }

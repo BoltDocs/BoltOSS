@@ -20,6 +20,7 @@ import QuartzCore
 import GRDB
 import Logging
 
+import BoltDocsetIndexing
 import BoltTypes
 import BoltUtils
 

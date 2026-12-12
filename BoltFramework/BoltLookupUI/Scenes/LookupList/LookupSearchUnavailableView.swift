@@ -20,8 +20,8 @@ import SwiftUI
 import RxCombine
 
 import BoltCombineExtensions
+import BoltDocsetIndexing
 import BoltLocalizations
-import BoltSearch
 import BoltUIFoundation
 import BoltUtils
 
@@ -137,7 +137,7 @@ struct LookupSearchUnavailableView: View {
     (".indexingWithNilProgress", .indexing(progress: nil)),
     (".indexing", .indexing(progress: 0.5)),
     (".ready", .ready),
-    (".error", .error(SearchServiceError(underlyingError: StubbedError()))),
+    (".error", .error(DocsetIndexingServiceError(underlyingError: StubbedError()))),
   ]
 
   return PreviewContainer {

@@ -17,7 +17,6 @@
 import GRDB
 import Logging
 
-import BoltTypes
 import BoltUtils
 
 struct DocsetIndexerWorker: LoggerProvider {

@@ -18,7 +18,7 @@ import XCTest
 
 import GRDB
 
-@testable import BoltSearch
+@testable import BoltDocsetIndexing
 
 final class DocsetIndexerWorkerTests: XCTestCase {
 
