@@ -68,10 +68,13 @@ struct DocsetIndexerWorker: LoggerProvider {
             while let dashSearchIndex = try searchIndices.next() {
               try token.checkCancellation()
 
+              let (path, language) = stripLanguage(fromPath: dashSearchIndex.path)
+
               let searchIndex = SearchIndex(
                 name: dashSearchIndex.name,
                 type: dashSearchIndex.type,
-                path: dashSearchIndex.path
+                path: path,
+                language: language
               )
 
               do {
@@ -216,6 +219,15 @@ struct DocsetIndexerWorker: LoggerProvider {
         }
       }
     }
+  }
+
+  private static func stripLanguage(fromPath path: String) -> (path: String, language: String) {
+    var language = ""
+    let newPath = path.replacing(#/<dash_entry_language=([^<>]*)>/#) { match in
+      language = String(match.output.1)
+      return ""
+    }
+    return (newPath, language)
   }
 
 }

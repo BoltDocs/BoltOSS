@@ -22,6 +22,8 @@ import BoltUtils
 
 package struct IndexDatabase: LoggerProvider {
 
+  package static let currentVersion: Int = 2
+
   package static func createIndexInfoTable(_ db: Database) throws {
     try db.create(table: "metadata", ifNotExists: true) { table in
       table.primaryKey("id", .integer, onConflict: .replace).check { $0 == 1 }
@@ -31,11 +33,21 @@ package struct IndexDatabase: LoggerProvider {
 
   package static func createSearchIndexTable(_ db: Database) throws {
     // version 1
+    /*
     try db.create(table: "searchindex", ifNotExists: true) { table in
       table.autoIncrementedPrimaryKey("id")
       table.column("name", .integer)
       table.column("type", .text)
       table.column("path", .text)
+    }
+    */
+    // version 2
+    try db.create(table: "searchindex", ifNotExists: true) { table in
+      table.autoIncrementedPrimaryKey("id")
+      table.column("name", .text).notNull().defaults(to: "")
+      table.column("type", .text).notNull().defaults(to: "")
+      table.column("path", .text).notNull().defaults(to: "")
+      table.column("language", .text).notNull().defaults(to: "")
     }
   }
 
