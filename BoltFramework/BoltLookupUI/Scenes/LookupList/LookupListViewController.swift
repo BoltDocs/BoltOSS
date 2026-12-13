@@ -292,7 +292,9 @@ private final class StubbedLookupListViewModel: LookupListViewModel {
             repeating: LookupListStubbedEntryItem(
               entry: Entry(typeName: "Class", name: "MyClass", rawPath: "")
             ),
-            count: 10
+            // Keep all rows visible to avoid a layout loop
+            // when SnapshotPreviews expands the table view.
+            count: 5
           )
         )
       )

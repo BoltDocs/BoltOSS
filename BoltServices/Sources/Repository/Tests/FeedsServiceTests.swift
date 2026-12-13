@@ -46,7 +46,7 @@ final class FeedsServiceTests: NetworkingStubbedTestCase {
   func testCustomFeedsOperations() async throws {
     var cancellableBag = Set<AnyCancellable>()
 
-    let expectation = XCTestExpectation()
+    let testExpectation = XCTestExpectation()
 
     let testFeed = CustomFeed(entity: CustomFeedEntity(name: "Test1", urlString: "https://boltdocs.app/feed"))
 
@@ -59,25 +59,31 @@ final class FeedsServiceTests: NetworkingStubbedTestCase {
 
     var results = [[String]]()
 
+    let insertionExpectation = XCTestExpectation()
+
     feedsService.customFeedsObservable()
       .prefix(expectedResult.count)
       .eraseToAnyPublisher()
       .sink(receiveCompletion: { _ in
         XCTAssertEqual(results, expectedResult)
-        expectation.fulfill()
+        testExpectation.fulfill()
       }, receiveValue: { val in
         results.append(val.map { $0.id })
+        if results.last == [testFeed.id] {
+          insertionExpectation.fulfill()
+        }
       })
       .store(in: &cancellableBag)
 
     do {
       try feedsService.insertCustomFeed(testFeed)
+      await fulfillment(of: [insertionExpectation], timeout: 5)
       try feedsService.deleteCustomFeed(testFeed)
     } catch {
       XCTFail("error thrown: \(error)")
     }
 
-    await fulfillment(of: [expectation], timeout: 0.5)
+    await fulfillment(of: [testExpectation], timeout: 0.5)
   }
 
 }
