@@ -64,12 +64,12 @@ public final class DocsetIndexer: LoggerProvider {
           Self.logger.debug("indexing - createQueryIndex: \(index), progress: \(progress)")
           index.statusRelay.accept(.indexing(progress: 0.2 + 0.8 * progress))
         }
-
-        try Task.checkCancellation()
       }()
 
+      try Task.checkCancellation()
+
       try await databaseQueue.write { db in
-        try IndexMetadata(version: DocsetSearchIndex.Versions.current).save(db)
+        try IndexMetadata(version: IndexDatabase.currentVersion).save(db)
       }
 
       Self.logger.info("indexing finished: \(index)")

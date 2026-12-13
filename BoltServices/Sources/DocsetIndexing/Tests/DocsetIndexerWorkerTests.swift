@@ -29,7 +29,7 @@ final class DocsetIndexerWorkerTests: XCTestCase {
         sql:
           """
           INSERT INTO searchindex (name, type, path) VALUES
-          ('FunctionA', 'func', '/docs/functionA'),
+          ('FunctionA', 'func', '/docs/functionA#<dash_entry_language=swift><dash_entry_name=A>anchor'),
           ('ClassB', 'class', '/docs/classB');
           """
       )
@@ -38,11 +38,11 @@ final class DocsetIndexerWorkerTests: XCTestCase {
     let dbQueue = try DatabaseQueue()
     for try await _ in DocsetIndexerWorker.createSearchIndex(withDatabaseQueue: dbQueue, dsIndexQueue: dsIdxQueue) { }
 
-    let count = try await dbQueue.read { db in
-      try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM searchindex")
+    try await dbQueue.read { db in
+      let entries = try SearchIndex.order(Column("id")).fetchAll(db)
+      XCTAssertEqual(entries.map(\.language), ["swift", ""])
+      XCTAssertEqual(entries.map(\.path), ["/docs/functionA#<dash_entry_name=A>anchor", "/docs/classB"])
     }
-
-    XCTAssertEqual(count, 2)
   }
 
   func testCreateQueryIndex() async throws {

@@ -47,10 +47,6 @@ package enum DocsetSearchIndexError: LocalizedError {
 
 public final class DocsetSearchIndex: Sendable, CustomStringConvertible, LoggerProvider {
 
-  struct Versions {
-    static let current = 1
-  }
-
   public var description: String {
     return "DocsetSearchIndex(identifier: \(identifier))"
   }
@@ -120,7 +116,7 @@ public final class DocsetSearchIndex: Sendable, CustomStringConvertible, LoggerP
         }
         try dbQueue.read { db in
           let version = try IndexMetadata.fetchOne(db)?.version
-          if version != Versions.current {
+          if version != IndexDatabase.currentVersion {
             return continuation.resume(returning: .uninitializedDatabase)
           }
           return continuation.resume(returning: nil)
