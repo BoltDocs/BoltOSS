@@ -45,7 +45,7 @@ public final class DocsetIndexer: LoggerProvider {
       try await databaseQueue.erase()
 
       try await databaseQueue.write { db in
-        try IndexDatabase.createIndexInfoTable(db: db)
+        try IndexDatabase.createIndexInfoTable(db)
       }
 
       try await {

@@ -23,16 +23,8 @@ import GRDB
 final class DocsetIndexerWorkerTests: XCTestCase {
 
   func testCreateSearchIndex() async throws {
-
-    let dsIdxQueue = try DatabaseQueue()
+    let dsIdxQueue = try await makeDashIndexDatabase(entryCount: 0)
     try await dsIdxQueue.write { db in
-      try db.create(table: "searchindex") { table in
-        table.autoIncrementedPrimaryKey("id")
-        table.column("name", .text).notNull()
-        table.column("type", .text).notNull()
-        table.column("path", .text).notNull()
-      }
-
       try db.execute(
         sql:
           """
@@ -54,15 +46,9 @@ final class DocsetIndexerWorkerTests: XCTestCase {
   }
 
   func testCreateQueryIndex() async throws {
-    let dbQueue = try DatabaseQueue()
+    let dbQueue = try await makeSearchIndexDatabase(entryCount: 0)
 
     try await dbQueue.write { db in
-      try db.create(table: "searchindex") { table in
-        table.autoIncrementedPrimaryKey("id")
-        table.column("name", .text).notNull()
-        table.column("type", .text).notNull()
-        table.column("path", .text).notNull()
-      }
       try db.execute(
         sql:
           """
@@ -90,7 +76,7 @@ final class DocsetIndexerWorkerTests: XCTestCase {
   func testCreateSearchIndexCancellation() async throws {
     let entryCount = 10000
 
-    let dsIdxQueue = try await makeIndexDatabase(entryCount: entryCount)
+    let dsIdxQueue = try await makeDashIndexDatabase(entryCount: entryCount)
     let dbQueue = try DatabaseQueue()
 
     let progressReceived = XCTestExpectation(description: "received first progress")
@@ -117,7 +103,7 @@ final class DocsetIndexerWorkerTests: XCTestCase {
   func testCreateQueryIndexCancellation() async throws {
     let entryCount = 10000
 
-    let dbQueue = try await makeIndexDatabase(entryCount: entryCount)
+    let dbQueue = try await makeSearchIndexDatabase(entryCount: entryCount)
 
     let progressReceived = XCTestExpectation(description: "received first progress")
     let task = Task {
@@ -140,7 +126,19 @@ final class DocsetIndexerWorkerTests: XCTestCase {
     XCTAssertEqual(count, 0)
   }
 
-  private func makeIndexDatabase(entryCount: Int) async throws -> DatabaseQueue {
+  private func makeSearchIndexDatabase(entryCount: Int) async throws -> DatabaseQueue {
+    let queue = try DatabaseQueue()
+    try await queue.write { db in
+      try IndexDatabase.createSearchIndexTable(db)
+      let statement = try db.makeStatement(sql: "INSERT INTO searchindex (name, type, path) VALUES (?, ?, ?)")
+      for idx in 0..<entryCount {
+        try statement.execute(arguments: ["FunctionName_\(idx)", "func", "/docs/function_\(idx)"])
+      }
+    }
+    return queue
+  }
+
+  private func makeDashIndexDatabase(entryCount: Int) async throws -> DatabaseQueue {
     let queue = try DatabaseQueue()
     try await queue.write { db in
       try db.create(table: "searchindex") { table in
@@ -150,7 +148,7 @@ final class DocsetIndexerWorkerTests: XCTestCase {
         table.column("path", .text).notNull()
       }
       let statement = try db.makeStatement(sql: "INSERT INTO searchindex (name, type, path) VALUES (?, ?, ?)")
-      for idx in 1...entryCount {
+      for idx in 0..<entryCount {
         try statement.execute(arguments: ["FunctionName_\(idx)", "func", "/docs/function_\(idx)"])
       }
     }

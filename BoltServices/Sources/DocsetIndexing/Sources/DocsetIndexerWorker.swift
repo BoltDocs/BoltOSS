@@ -62,11 +62,18 @@ struct DocsetIndexerWorker: LoggerProvider {
       let indexingWork: (Database) throws -> Void = { db in
         try dsIdxQueue.read { dsIdxDB in
           if try dsIdxDB.tableExists("searchindex") {
-            let searchIndexCount = try SearchIndex.fetchCount(dsIdxDB)
-            let searchIndices = try SearchIndex.fetchCursor(dsIdxDB)
+            let searchIndexCount = try DashIndex.fetchCount(dsIdxDB)
+            let searchIndices = try DashIndex.fetchCursor(dsIdxDB)
             var currentCount = 0
-            while let searchIndex = try searchIndices.next() {
+            while let dashSearchIndex = try searchIndices.next() {
               try token.checkCancellation()
+
+              let searchIndex = SearchIndex(
+                name: dashSearchIndex.name,
+                type: dashSearchIndex.type,
+                path: dashSearchIndex.path
+              )
+
               do {
                 try searchIndex.insert(db)
                 currentCount += 1
@@ -124,7 +131,7 @@ struct DocsetIndexerWorker: LoggerProvider {
 
       do {
         try dbQueue.write { db in
-          try IndexDatabase.createSearchIndexTable(db: db)
+          try IndexDatabase.createSearchIndexTable(db)
         }
       } catch {
         continuation.finish(throwing: error)
@@ -185,7 +192,7 @@ struct DocsetIndexerWorker: LoggerProvider {
 
       do {
         try dbQueue.write { db in
-          try IndexDatabase.createQueryIndexTable(db: db)
+          try IndexDatabase.createQueryIndexTable(db)
         }
       } catch {
         continuation.finish(throwing: error)
