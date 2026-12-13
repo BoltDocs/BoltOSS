@@ -20,16 +20,16 @@ import GRDB
 
 import BoltUtils
 
-struct IndexDatabase: LoggerProvider {
+package struct IndexDatabase: LoggerProvider {
 
-  static func createIndexInfoTable(db: Database) throws {
+  package static func createIndexInfoTable(_ db: Database) throws {
     try db.create(table: "metadata", ifNotExists: true) { table in
       table.primaryKey("id", .integer, onConflict: .replace).check { $0 == 1 }
       table.column("version", .integer).notNull()
     }
   }
 
-  static func createSearchIndexTable(db: Database) throws {
+  package static func createSearchIndexTable(_ db: Database) throws {
     // version 1
     try db.create(table: "searchindex", ifNotExists: true) { table in
       table.autoIncrementedPrimaryKey("id")
@@ -39,7 +39,7 @@ struct IndexDatabase: LoggerProvider {
     }
   }
 
-  static func createQueryIndexTable(db: Database) throws {
+  package static func createQueryIndexTable(_ db: Database) throws {
     // version 1
     try db.create(virtualTable: "queryindex", using: FTS4()) { table in
       table.column("search_id")

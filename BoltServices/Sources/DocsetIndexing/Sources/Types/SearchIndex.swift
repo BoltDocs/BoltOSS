@@ -29,13 +29,6 @@ package struct SearchIndex: Codable, FetchableRecord, PersistableRecord {
 
   package static let queryIndex = belongsTo(QueryIndex.self, using: ForeignKey(["id"], to: ["search_id"]))
 
-  package init(id: Int64?, name: String, type: String, path: String) {
-    self.id = id
-    self.name = name
-    self.type = type
-    self.path = path
-  }
-
   package var generatedQueryIndex: QueryIndex? {
     guard let id = id else {
       return nil

@@ -18,6 +18,8 @@ import XCTest
 
 import GRDB
 
+import BoltDocsetIndexing
+
 @testable import BoltSearch
 
 final class SearchServiceTests: XCTestCase {
@@ -25,7 +27,7 @@ final class SearchServiceTests: XCTestCase {
   func testTypeListWithAlias() async throws {
     let dbQueue = try DatabaseQueue()
     try await dbQueue.write { db in
-      try Self.createSearchIndexTable(db)
+      try IndexDatabase.createSearchIndexTable(db)
       try db.execute(
         sql: """
           INSERT INTO searchindex (name, type, path) VALUES
@@ -45,7 +47,7 @@ final class SearchServiceTests: XCTestCase {
   func testTypeListSortingOrder() async throws {
     let dbQueue = try DatabaseQueue()
     try await dbQueue.write { db in
-      try Self.createSearchIndexTable(db)
+      try IndexDatabase.createSearchIndexTable(db)
       try db.execute(
         sql: """
           INSERT INTO searchindex (name, type, path) VALUES
@@ -59,15 +61,6 @@ final class SearchServiceTests: XCTestCase {
     XCTAssertEqual(result.count, 2)
     XCTAssertEqual(result[0].typeName, "Class")
     XCTAssertEqual(result[1].typeName, "Function")
-  }
-
-  private static func createSearchIndexTable(_ db: Database) throws {
-    try db.create(table: "searchindex") { table in
-      table.autoIncrementedPrimaryKey("id")
-      table.column("name", .text).notNull()
-      table.column("type", .text).notNull()
-      table.column("path", .text).notNull()
-    }
   }
 
 }
