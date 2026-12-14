@@ -41,7 +41,15 @@ final actor DocsetIndexingQueue: LoggerProvider {
   }
 
   func addSearchIndexToQueue(_ index: DocsetSearchIndex) {
+    guard
+      DocsetIndexer.canCreateSearchIndex(for: index),
+      // FIXME: remove this condition, make indexDBQueue mutable and re-create it on error
+      index.indexDBQueue != nil
+    else {
+      return
+    }
     indexerQueue.append(index)
+    index.updateStatus(.queuedToIndex)
     Self.logger.info("added searchIndex: \(index) to indexer queue, queue size: \(self.indexerQueue.count)")
     indexNextDocset()
   }

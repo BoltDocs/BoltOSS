@@ -57,7 +57,8 @@ public final class DocsetSearchIndex: Sendable, CustomStringConvertible, LoggerP
 
   public enum Status: Equatable {
     case uninitialized
-    case indexing(progress: Double?)
+    case queuedToIndex
+    case indexing(progress: Double)
     case ready
     case error(_: DocsetIndexingServiceError)
   }
@@ -104,6 +105,10 @@ public final class DocsetSearchIndex: Sendable, CustomStringConvertible, LoggerP
     } else {
       statusRelay.accept(.ready)
     }
+  }
+
+  package func updateStatus(_ status: Status) {
+    statusRelay.accept(status)
   }
 
   private func checkSearchIndexValid() async -> DocsetSearchIndexError? {
