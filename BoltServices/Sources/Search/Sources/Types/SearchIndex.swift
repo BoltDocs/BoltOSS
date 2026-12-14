@@ -34,11 +34,16 @@ package extension SearchIndex {
     return request
   }
 
-  static func fetchPerfectMatch(rawQuery: String, type: EntryType?) throws -> QueryInterfaceRequest<SearchIndex> {
+  static func fetchPerfectMatch(db: Database, rawQuery: String, type: EntryType?) throws -> QueryInterfaceRequest<SearchIndex>? {
     let query = rawQuery.makeQueryPerfect()
 
-    var request = Self.joining(required: Self.queryIndex
-      .filter(Column("perfect").match(try FTS3Pattern(rawPattern: "\"\(query)\""))))
+    guard !query.isEmpty else {
+      return nil
+    }
+
+    let pattern = try db.makeFTS5Pattern(rawPattern: "\"\(query)\"", forTable: queryIndex.databaseTableName)
+
+    var request = Self.joining(required: Self.queryIndex.filter(Column("perfect").match(pattern)))
 
     if let type = type {
       request = request.filter(type.keys.contains(Column("type")))
@@ -47,41 +52,19 @@ package extension SearchIndex {
     return request.limit(50)
   }
 
-  static func fetchPrefixMatch(rawQuery: String, type: EntryType?) throws -> QueryInterfaceRequest<SearchIndex> {
+  static func fetchPrefixMatch(db: Database, rawQuery: String, type: EntryType?) throws -> QueryInterfaceRequest<SearchIndex>? {
     let query = rawQuery.makeQueryPerfect()
+
+    guard !query.isEmpty else {
+      return nil
+    }
+
+    let pattern = try db.makeFTS5Pattern(rawPattern: "\"\(query)\"*", forTable: queryIndex.databaseTableName)
 
     var request = Self.all()
 
     if !query.isEmpty {
-      request = request.joining(
-        required: Self.queryIndex
-          .filter(
-            Column("prefix")
-              .match(try FTS3Pattern(rawPattern: "\"\(query)*\""))
-          )
-      )
-    }
-
-    if let type = type {
-      request = request.filter(type.keys.contains(Column("type")))
-    }
-
-    return request.limit(50)
-  }
-
-  static func fetchSuffixMatch(rawQuery: String, type: EntryType?) throws -> QueryInterfaceRequest<SearchIndex> {
-    let query = rawQuery.makeQueryPerfect()
-
-    var request = Self.all()
-
-    if !query.isEmpty {
-      request = request.joining(
-        required: Self.queryIndex
-          .filter(
-            Column("suffixes")
-              .match(try FTS3Pattern(rawPattern: "\"\(query)\""))
-          )
-      )
+      request = request.joining(required: Self.queryIndex.filter(Column("prefix").match(pattern)))
     }
 
     if let type = type {
@@ -91,19 +74,41 @@ package extension SearchIndex {
     return request.limit(50)
   }
 
-  static func fetchMiddleMatch(rawQuery: String, type: EntryType?) throws -> QueryInterfaceRequest<SearchIndex> {
+  static func fetchSuffixMatch(db: Database, rawQuery: String, type: EntryType?) throws -> QueryInterfaceRequest<SearchIndex>? {
     let query = rawQuery.makeQueryPerfect()
+
+    guard !query.isEmpty else {
+      return nil
+    }
+
+    let pattern = try db.makeFTS5Pattern(rawPattern: "\"\(query)\"", forTable: queryIndex.databaseTableName)
 
     var request = Self.all()
 
     if !query.isEmpty {
-      request = request.joining(
-        required: Self.queryIndex
-          .filter(
-            Column("suffixes")
-              .match(try FTS3Pattern(rawPattern: "\"\(query)*\""))
-          )
-      )
+      request = request.joining(required: Self.queryIndex.filter(Column("suffixes").match(pattern)))
+    }
+
+    if let type = type {
+      request = request.filter(type.keys.contains(Column("type")))
+    }
+
+    return request.limit(50)
+  }
+
+  static func fetchMiddleMatch(db: Database, rawQuery: String, type: EntryType?) throws -> QueryInterfaceRequest<SearchIndex>? {
+    let query = rawQuery.makeQueryPerfect()
+
+    guard !query.isEmpty else {
+      return nil
+    }
+
+    let pattern = try db.makeFTS5Pattern(rawPattern: "\"\(query)\"*", forTable: queryIndex.databaseTableName)
+
+    var request = Self.all()
+
+    if !query.isEmpty {
+      request = request.joining(required: Self.queryIndex.filter(Column("suffixes").match(pattern)))
     }
 
     if let type = type {

@@ -31,7 +31,7 @@ public final class DocsetIndexer: LoggerProvider {
     }
   }
 
-  public static func performIndex(forSearchIndex index: DocsetSearchIndex) async {
+  public static func performIndex(forSearchIndex index: DocsetSearchIndex, contentlessQueryIndex: Bool = true) async {
     Self.logger.info("start indexing for searchIndex: \(index)")
     guard let databaseQueue = index.indexDBQueue else {
       Self.logger.error("nil databaseQueue for searchIndex: \(index)")
@@ -60,7 +60,10 @@ public final class DocsetIndexer: LoggerProvider {
 
         try Task.checkCancellation()
 
-        for try await progress in DocsetIndexerWorker.createQueryIndex(withDatabaseQueue: databaseQueue) {
+        for try await progress in DocsetIndexerWorker.createQueryIndex(
+          withDatabaseQueue: databaseQueue,
+          contentless: contentlessQueryIndex
+        ) {
           Self.logger.debug("indexing - createQueryIndex: \(index), progress: \(progress)")
           index.statusRelay.accept(.indexing(progress: 0.2 + 0.8 * progress))
         }
@@ -71,6 +74,8 @@ public final class DocsetIndexer: LoggerProvider {
       try await databaseQueue.write { db in
         try IndexMetadata(version: IndexDatabase.currentVersion).save(db)
       }
+
+      try await databaseQueue.vacuum()
 
       Self.logger.info("indexing finished: \(index)")
 
