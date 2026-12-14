@@ -51,14 +51,28 @@ package struct IndexDatabase: LoggerProvider {
     }
   }
 
-  package static func createQueryIndexTable(_ db: Database) throws {
+  package static func createQueryIndexTable(_ db: Database, contentless: Bool = true) throws {
     // version 1
+    /*
     try db.create(virtualTable: "queryindex", using: FTS4()) { table in
       table.column("search_id")
       table.column("perfect")
       table.column("prefix")
       table.column("suffixes")
       table.tokenizer = FTS3TokenizerDescriptor.unicode61(diacritics: .remove, tokenCharacters: ["`"])
+    }
+    */
+    // version 2
+    try db.create(virtualTable: "queryindex", ifNotExists: true, using: FTS5()) { table in
+      if contentless {
+        table.content = ""
+      }
+      table.columnSize = 0
+      table.detail = "column"
+      table.column("perfect")
+      table.column("prefix")
+      table.column("suffixes")
+      table.tokenizer = FTS5TokenizerDescriptor.unicode61(tokenCharacters: ["`"])
     }
   }
 

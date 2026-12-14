@@ -24,13 +24,13 @@ package struct QueryIndex: Equatable, Codable, FetchableRecord, PersistableRecor
     return "queryindex"
   }
 
-  var searchId: Int64
+  var id: Int64?
   var perfect: String
   var prefix: String
   var suffixesString: String
 
   enum CodingKeys: String, CodingKey {
-    case searchId = "search_id"
+    case id = "rowid"
     case perfect
     case prefix
     case suffixesString = "suffixes"

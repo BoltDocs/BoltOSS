@@ -21,18 +21,16 @@ package extension String {
   func makeQueryPerfect() -> String {
     // ASCII tokenization, quoting with '`'
     var res = ""
-    for chr in self {
+    for chr in self.lowercased() {
       if chr.isWhitespace {
         continue
       }
-      if let ascii = chr.asciiValue {
-        // only ASCII values are accepted
-        if (ascii >= 97 && ascii <= 122) || (ascii >= 48 && ascii <= 57) {
-          res.append(chr)
-        } else if ascii >= 65 && ascii <= 90 {
-          res.append(Character(UnicodeScalar(UInt8(ascii) + 32)))
+      for scalar in chr.unicodeScalars {
+        let value = scalar.value
+        if ("a"..."z").contains(scalar) || ("0"..."9").contains(scalar) {
+          res.unicodeScalars.append(scalar)
         } else {
-          res.append("`\(ascii)`")
+          res.append("`\(value)`")
         }
       }
     }
@@ -40,19 +38,21 @@ package extension String {
   }
 
   func makeQueryPrefix() -> String {
-    if self.isEmpty {
+    let str = filter { !$0.isWhitespace }
+    if str.isEmpty {
       return ""
     }
-    var prefix = self
+    var prefix = str
     prefix.removeLast()
     return prefix.makeQueryPerfect()
   }
 
   func makeQuerySuffixesString() -> String {
-    if self.isEmpty {
+    let str = filter { !$0.isWhitespace }
+    if str.isEmpty {
       return ""
     }
-    var suffix = self
+    var suffix = str
     suffix.removeFirst()
     var res = [String]()
     while !suffix.isEmpty {

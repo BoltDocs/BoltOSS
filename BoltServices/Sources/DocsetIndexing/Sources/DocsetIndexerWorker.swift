@@ -17,6 +17,7 @@
 import GRDB
 import Logging
 
+import BoltTypes
 import BoltUtils
 
 struct DocsetIndexerWorker: LoggerProvider {
@@ -63,7 +64,9 @@ struct DocsetIndexerWorker: LoggerProvider {
         try dsIdxQueue.read { dsIdxDB in
           if try dsIdxDB.tableExists("searchindex") {
             let searchIndexCount = try DashIndex.fetchCount(dsIdxDB)
-            let searchIndices = try DashIndex.fetchCursor(dsIdxDB)
+            let searchIndices = try DashIndex
+              .order(literal: "\(literal: EntryType.sortingOrderCaseSQL(forColumn: "type")), LENGTH(name)")
+              .fetchCursor(dsIdxDB)
             var currentCount = 0
             while let dashSearchIndex = try searchIndices.next() {
               try token.checkCancellation()
@@ -97,9 +100,8 @@ struct DocsetIndexerWorker: LoggerProvider {
                 """
             )!
 
-            let zIndices = try ZIndex.fetchCursor(
-              dsIdxDB,
-              sql:
+            let zIndices = try SQLRequest<ZIndex>(
+              literal:
                 """
                 SELECT ztokenname AS name,
                   ztypename AS type,
@@ -112,8 +114,9 @@ struct DocsetIndexerWorker: LoggerProvider {
                   ON ztokenmetainformation.zfile = zfilepath.z_pk
                 INNER JOIN ztokentype
                   ON ztoken.ztokentype = ztokentype.z_pk
+                ORDER BY \(literal: EntryType.sortingOrderCaseSQL(forColumn: "ztypename")), LENGTH(ztokenname)
                 """
-            )
+            ).fetchCursor(dsIdxDB)
 
             var currentCount = 0
             while let zIndex = try zIndices.next() {
@@ -160,7 +163,7 @@ struct DocsetIndexerWorker: LoggerProvider {
     }
   }
 
-  static func createQueryIndex(withDatabaseQueue dbQueue: DatabaseQueue) -> AsyncThrowingStream<Double, Error> {
+  static func createQueryIndex(withDatabaseQueue dbQueue: DatabaseQueue, contentless: Bool = true) -> AsyncThrowingStream<Double, Error> {
     return AsyncThrowingStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
       let token = CancellationToken()
       continuation.onTermination = { termination in
@@ -172,7 +175,9 @@ struct DocsetIndexerWorker: LoggerProvider {
       let indexingWork: (Database) throws -> Void = { db in
         let searchCount = try SearchIndex.fetchCount(db)
 
-        let searchIndices = try SearchIndex.fetchCursor(db)
+        let searchIndices = try SearchIndex
+          .order(Column("id"))
+          .fetchCursor(db)
 
         var currentCount = 0
         while let searchIndex = try searchIndices.next() {
@@ -191,11 +196,15 @@ struct DocsetIndexerWorker: LoggerProvider {
             }
           }
         }
+
+        try token.checkCancellation()
+
+        try db.execute(sql: "INSERT INTO queryindex(queryindex) VALUES('optimize')")
       }
 
       do {
         try dbQueue.write { db in
-          try IndexDatabase.createQueryIndexTable(db)
+          try IndexDatabase.createQueryIndexTable(db, contentless: contentless)
         }
       } catch {
         continuation.finish(throwing: error)

@@ -28,6 +28,9 @@ struct BuildIndex: AsyncParsableCommand {
   @Argument(help: "Path to the docset to build the index.")
   var docsetPath: String
 
+  @Flag(help: "Store content in the query index table.")
+  var storeQueryIndexContent = false
+
   private var docsetURL: URL { URL(filePath: docsetPath) }
 
   func validate() throws {
@@ -47,7 +50,7 @@ struct BuildIndex: AsyncParsableCommand {
       identifier: docsetURL.deletingPathExtension().lastPathComponent
     )
     if DocsetIndexer.canCreateSearchIndex(for: index) {
-      await DocsetIndexer.performIndex(forSearchIndex: index)
+      await DocsetIndexer.performIndex(forSearchIndex: index, contentlessQueryIndex: !storeQueryIndexContent)
     } else if index.status == .ready {
       Logger(label: "build-index").info("Skipping indexing for \(docsetPath): index is up to date.")
     }

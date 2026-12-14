@@ -18,6 +18,7 @@ import Foundation
 
 import GRDB
 
+import BoltDocsetIndexing
 import BoltTypes
 
 public struct TypeCountPair: Codable, FetchableRecord {
@@ -39,22 +40,12 @@ public struct TypeCountPair: Codable, FetchableRecord {
 public extension TypeCountPair {
 
   static func fetchPairs() -> SQLRequest<TypeCountPair> {
-    let whenLiterals = EntryType.typeDict.flatMap { _, type -> [SQL] in
-      var res = [SQL]()
-      res.append(SQL("WHEN \(type.singular) THEN \(type.sortingOrder)"))
-      res.append(contentsOf: type.aliases.map { alias in
-        return SQL("WHEN \(alias) THEN \(type.sortingOrder)")
-      })
-      return res
-    }
-    .joined(separator: " ")
+    let sortingOrderCase = EntryType.sortingOrderCaseSQL(forColumn: "type")
     // swiftlint:disable indentation_width
     let queryLiteral: SQL = """
                             SELECT type,
                                    COUNT(type) AS 'count',
-                                   CASE type
-                                   \(literal: whenLiterals)
-                                   END AS type_index
+                                   \(literal: sortingOrderCase) AS type_index
                             FROM searchindex
                             GROUP BY type_index
                             ORDER BY type_index;
