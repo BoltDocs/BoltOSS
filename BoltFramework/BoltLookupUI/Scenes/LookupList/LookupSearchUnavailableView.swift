@@ -103,18 +103,16 @@ struct LookupSearchUnavailableView: View {
           )
         )
         if case .indexing(let progress) = indexStatus {
-          if let progress = progress {
-            ProgressView(value: progress)
-              .progressViewStyle(.linear)
-              .frame(width: 240)
-          } else {
-            HStack {
-              ProgressView()
-                .progressViewStyle(.circular)
-              Text("Waiting for other docsets to finish indexing…")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            }
+          ProgressView(value: progress)
+            .progressViewStyle(.linear)
+            .frame(width: 240)
+        } else if case .queuedToIndex = indexStatus {
+          HStack {
+            ProgressView()
+              .progressViewStyle(.circular)
+            Text("Waiting for other docsets to finish indexing…")
+              .font(.caption)
+              .foregroundStyle(.secondary)
           }
         }
       }
@@ -134,7 +132,7 @@ struct LookupSearchUnavailableView: View {
 
   let statuses: [(String, DocsetSearchIndex.Status)] = [
     (".uninitialized", .uninitialized),
-    (".indexingWithNilProgress", .indexing(progress: nil)),
+    (".queuedToIndex", .queuedToIndex),
     (".indexing", .indexing(progress: 0.5)),
     (".ready", .ready),
     (".error", .error(DocsetIndexingServiceError(underlyingError: StubbedError()))),

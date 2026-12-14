@@ -24,9 +24,7 @@ public final class DocsetIndexer: LoggerProvider {
 
   public static func canCreateSearchIndex(for index: DocsetSearchIndex) -> Bool {
     switch index.status {
-    case .uninitialized:
-      return true
-    case .error:
+    case .uninitialized, .queuedToIndex, .error:
       return true
     default:
       return false
@@ -40,7 +38,7 @@ public final class DocsetIndexer: LoggerProvider {
       return
     }
     do {
-      index.statusRelay.accept(.indexing(progress: nil))
+      index.statusRelay.accept(.indexing(progress: 0))
 
       try await databaseQueue.erase()
 
