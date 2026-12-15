@@ -1,15 +1,6 @@
 {
-  "originHash" : "990ce3298b15ea0121c8d900d85d4e837e3a2abcac2409ebb98ed75ee223aed0",
+  "originHash" : "89d63dd5bacee3246ca23fdbd71a587f405e6e915e786a83015a127cc83ace47",
   "pins" : [
-    {
-      "identity" : "accessibilitysnapshot",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/EmergeTools/AccessibilitySnapshot.git",
-      "state" : {
-        "revision" : "54046d8fa44b9fa9f0e2229526f6ed89cb5e0ec2",
-        "version" : "1.0.2"
-      }
-    },
     {
       "identity" : "alamofire",
       "kind" : "remoteSourceControl",
@@ -166,10 +157,10 @@
     {
       "identity" : "snapshotpreviews",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/EmergeTools/SnapshotPreviews",
+      "location" : "https://github.com/getsentry/SnapshotPreviews.git",
       "state" : {
-        "revision" : "0d1c6c282a83e5350899046efd3493558dc2d3c8",
-        "version" : "0.10.24"
+        "revision" : "e90a09906ef9d0d7fc29871202b4048cd360ee25",
+        "version" : "0.20.0"
       }
     },
     {

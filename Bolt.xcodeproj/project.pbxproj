@@ -731,10 +731,10 @@
 /* Begin XCRemoteSwiftPackageReference section */
 		6BC640482D0EF64A00E51A09 /* XCRemoteSwiftPackageReference "SnapshotPreviews" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/EmergeTools/SnapshotPreviews";
+			repositoryURL = "https://github.com/getsentry/SnapshotPreviews.git";
 			requirement = {
 				kind = exactVersion;
-				version = 0.10.24;
+				version = 0.20.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
