@@ -51,7 +51,7 @@ package struct IndexDatabase: LoggerProvider {
     }
   }
 
-  package static func createQueryIndexTable(_ db: Database, contentless: Bool = true) throws {
+  package static func createQueryIndexTables(_ db: Database, contentless: Bool = true) throws {
     // version 1
     /*
     try db.create(virtualTable: "queryindex", using: FTS4()) { table in
@@ -71,8 +71,17 @@ package struct IndexDatabase: LoggerProvider {
       table.detail = "column"
       table.column("perfect")
       table.column("prefix")
-      table.column("suffixes")
+      table.column("reversed_suffix")
       table.tokenizer = FTS5TokenizerDescriptor.unicode61(tokenCharacters: ["`"])
+    }
+
+    try db.create(virtualTable: "trigramindex", ifNotExists: true, using: FTS5()) { table in
+      if contentless {
+        table.content = ""
+      }
+      table.columnSize = 0
+      table.column("middle")
+      table.tokenizer = FTS5TokenizerDescriptor(components: ["trigram"])
     }
   }
 

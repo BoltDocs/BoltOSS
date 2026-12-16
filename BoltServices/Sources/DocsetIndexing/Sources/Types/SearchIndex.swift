@@ -22,8 +22,6 @@ package struct SearchIndex: Codable, FetchableRecord, PersistableRecord {
     return "searchindex"
   }
 
-  private static let queryIndexNameMaxLength = 200
-
   package var id: Int64?
   package var name: String
   package var type: String
@@ -31,13 +29,24 @@ package struct SearchIndex: Codable, FetchableRecord, PersistableRecord {
   package var language: String = ""
 
   package static let queryIndex = belongsTo(QueryIndex.self, using: ForeignKey(["id"], to: ["rowid"]))
+  package static let trigramIndex = belongsTo(QueryIndexTrigram.self, using: ForeignKey(["id"], to: ["rowid"]))
 
   package var generatedQueryIndex: QueryIndex? {
     guard let id = id else {
       return nil
     }
-    let truncatedName = String(name.prefix(Self.queryIndexNameMaxLength))
-    return QueryIndex(id: id, perfect: truncatedName.makeQueryPerfect(), prefix: name.makeQueryPrefix(), suffixesString: name.makeQuerySuffixesString())
+    return QueryIndex(id: id, perfect: name.makeQueryPerfect(), prefix: name.makeQueryPrefix(), reversedSuffix: name.makeQueryReversedPrefix())
+  }
+
+  package var generatedTrigramIndex: QueryIndexTrigram? {
+    guard let id = id else {
+      return nil
+    }
+    let middle = name.filter { !$0.isWhitespace }.dropFirst().dropLast()
+    if middle.unicodeScalars.count >= 3 {
+      return QueryIndexTrigram(id: id, middle: String(middle))
+    }
+    return nil
   }
 
 }

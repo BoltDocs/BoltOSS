@@ -27,13 +27,13 @@ package struct QueryIndex: Equatable, Codable, FetchableRecord, PersistableRecor
   var id: Int64?
   var perfect: String
   var prefix: String
-  var suffixesString: String
+  var reversedSuffix: String
 
   enum CodingKeys: String, CodingKey {
     case id = "rowid"
     case perfect
     case prefix
-    case suffixesString = "suffixes"
+    case reversedSuffix = "reversed_suffix"
   }
 
 }

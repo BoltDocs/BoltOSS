@@ -47,19 +47,12 @@ package extension String {
     return prefix.makeQueryPerfect()
   }
 
-  func makeQuerySuffixesString() -> String {
-    let str = filter { !$0.isWhitespace }
-    if str.isEmpty {
-      return ""
-    }
-    var suffix = str
-    suffix.removeFirst()
-    var res = [String]()
-    while !suffix.isEmpty {
-      res.append(suffix.makeQueryPerfect())
-      suffix.removeFirst()
-    }
-    return res.joined(separator: " ")
+  func makeQueryReversed() -> String {
+    return String(reversed()).makeQueryPerfect()
+  }
+
+  func makeQueryReversedPrefix() -> String {
+    return String(reversed()).makeQueryPrefix()
   }
 
 }

@@ -180,31 +180,44 @@ struct DocsetIndexerWorker: LoggerProvider {
           .fetchCursor(db)
 
         var currentCount = 0
+
         while let searchIndex = try searchIndices.next() {
           try token.checkCancellation()
+
           if let queryIndex = searchIndex.generatedQueryIndex {
             do {
               try queryIndex.insert(db)
-              currentCount += 1
-
-              // TODO: more granular progress reporting
-              if currentCount.isMultiple(of: 100) {
-                continuation.yield(Double(currentCount) / Double(searchCount))
-              }
             } catch {
               Self.logger.warning("Unable to insert query index: \(String(describing: queryIndex))")
+              continue
             }
+          }
+
+          if let trigramIndex = searchIndex.generatedTrigramIndex {
+            do {
+              try trigramIndex.insert(db)
+            } catch {
+              Self.logger.warning("Unable to insert trigram index: \(String(describing: trigramIndex))")
+            }
+          }
+
+          currentCount += 1
+
+          // TODO: more granular progress reporting
+          if currentCount.isMultiple(of: 100) {
+            continuation.yield(Double(currentCount) / Double(searchCount))
           }
         }
 
         try token.checkCancellation()
 
         try db.execute(sql: "INSERT INTO queryindex(queryindex) VALUES('optimize')")
+        try db.execute(sql: "INSERT INTO trigramindex(trigramindex) VALUES('optimize')")
       }
 
       do {
         try dbQueue.write { db in
-          try IndexDatabase.createQueryIndexTable(db, contentless: contentless)
+          try IndexDatabase.createQueryIndexTables(db, contentless: contentless)
         }
       } catch {
         continuation.finish(throwing: error)
