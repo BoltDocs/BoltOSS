@@ -64,7 +64,7 @@ final class DocsetIndexerWorkerTests: XCTestCase {
         id: 2,
         perfect: "functionname`95`1",
         prefix: "functionname`95`",
-        suffixesString: "unctionname`95`1 nctionname`95`1 ctionname`95`1 tionname`95`1 ionname`95`1 onname`95`1 nname`95`1 name`95`1 ame`95`1 me`95`1 e`95`1 `95`1 1"
+        reversedSuffix: "1`95`emannoitcnu"
       )
     )
   }
