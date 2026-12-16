@@ -109,25 +109,28 @@ public struct BoltContentUnavailableView: View {
 
 public final class BoltContentUnavailableUIView: UIView {
 
-  private var hostingController: UIHostingController<BoltContentUnavailableView>
+  private let contentView: UIView
 
   public init(
     configuration: BoltContentUnavailableViewConfiguration,
     detailAction: (() -> Void)? = nil,
     retryAction: (() -> Void)? = nil
   ) {
-    hostingController = UIHostingController(
-      rootView: BoltContentUnavailableView(
+    contentView = UIHostingConfiguration {
+      BoltContentUnavailableView(
         configuration: configuration,
         detailAction: detailAction,
         retryAction: retryAction
       )
-    )
+    }
+    .margins(.all, 0)
+    .makeContentView()
+
     super.init(frame: .zero)
 
-    hostingController.view.frame = bounds
-    hostingController.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-    addSubview(hostingController.view)
+    contentView.frame = bounds
+    contentView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    addSubview(contentView)
   }
 
   @available(*, unavailable)
