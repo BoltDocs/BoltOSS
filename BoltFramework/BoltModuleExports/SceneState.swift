@@ -44,6 +44,10 @@ public enum LookupSearchScope: Equatable {
   case tableOfContents
 }
 
+public enum AppleDocLanguage: Sendable, Equatable {
+  case swift, objc
+}
+
 public enum SceneAction {
 
   case lookupListVisibilityChange(_: Bool)
@@ -53,6 +57,7 @@ public enum SceneAction {
   case updateCanShareCurrentDocPage(_: Bool)
   case updateLookupSceneTitle(_: String)
   case updateLookupHasTableOfContents(_: Bool)
+  case updateLookupAppleDocCurrentLanguage(_: AppleDocLanguage)
   case docPageLoadURL(_: URL)
   case findInPage(query: String)
   case findPreviousInPage
@@ -106,6 +111,10 @@ public class SceneState: HasDisposeBag {
   private let _lookupHasTableOfContents = BehaviorRelay<Bool>(value: false)
   public lazy var lookupHasTableOfContents: Driver<Bool> = { _lookupHasTableOfContents.asDriver() }()
 
+  private let _lookupAppleDocCurrentLanguage = BehaviorRelay<AppleDocLanguage>(value: .swift)
+  public var lookupAppleDocCurrentLanguage: AppleDocLanguage { _lookupAppleDocCurrentLanguage.value }
+  public lazy var lookupAppleDocCurrentLanguageDriver: Driver<AppleDocLanguage> = { _lookupAppleDocCurrentLanguage.asDriver() }()
+
   private let _docPageLoadURL = PublishRelay<URL>()
   public lazy var docPageLoadURL: Signal<URL> = { _docPageLoadURL.asSignal() }()
 
@@ -142,6 +151,8 @@ public class SceneState: HasDisposeBag {
       _lookupSceneTitle.accept(title)
     case let .updateLookupHasTableOfContents(value):
       _lookupHasTableOfContents.accept(value)
+    case let .updateLookupAppleDocCurrentLanguage(language):
+      _lookupAppleDocCurrentLanguage.accept(language)
     case let .docPageLoadURL(url):
       _docPageLoadURL.accept(url)
     case let .findInPage(query: query):

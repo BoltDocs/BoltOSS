@@ -60,6 +60,8 @@ final class LookupTableOfContentsViewModel: LookupListViewModel, HasDisposeBag, 
 
   var title: Driver<String> { routingState.sceneTitle }
 
+  var isAppleAPIDocset: Bool { docset.isAppleAPIDocset }
+
   private let _hasSearchConstraints = BehaviorRelay<Bool>(value: false)
   lazy var hasSearchConstraints: Driver<Bool> = { _hasSearchConstraints.asDriver() }()
 
@@ -114,7 +116,7 @@ final class LookupTableOfContentsViewModel: LookupListViewModel, HasDisposeBag, 
             basePath.removeFirst()
           }
           let docsetSearchIndex = await searchService.searchIndex(forDocset: docset)
-          let entries = try await docsetSearchIndex.fetchEntries(forBasePath: basePath)
+          let entries = try await docsetSearchIndex.fetchEntries(forBasePath: basePath, language: nil)
           Self.logger.debug("fetched \(entries.count) entries for basePath: \(basePath)")
           return entries
         }

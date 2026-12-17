@@ -19,32 +19,36 @@ import BoltTypes
 
 public extension DocsetSearchIndex {
 
-  func fetchTypeList() async throws -> [TypeCountPair] {
+  func fetchTypeList(language: EntryLanguage?) async throws -> [TypeCountPair] {
     guard let dbQueue = indexDBQueue else {
       throw DocsetSearchIndexError.noDatabaseQueue
     }
-    return try await DocsetSearcher.typeList(forIndexDBQueue: dbQueue)
+    return try await DocsetSearcher.typeList(forIndexDBQueue: dbQueue, language: language)
   }
 
-  func fetchAllEntries(forType type: EntryType?) async throws -> [Entry] {
+  func fetchAllEntries(forType type: EntryType?, language: EntryLanguage?) async throws -> [Entry] {
     guard let dbQueue = indexDBQueue else {
       throw DocsetSearchIndexError.noDatabaseQueue
     }
-    return try await DocsetSearcher.allEntries(forIndexDBQueue: dbQueue, type: type)
+    return try await DocsetSearcher.allEntries(forIndexDBQueue: dbQueue, type: type, language: language)
   }
 
-  func fetchEntries(forQuery rawQuery: String, type: EntryType?) async throws -> [Entry] {
+  func fetchEntries(
+    forQuery rawQuery: String,
+    type: EntryType?,
+    language: EntryLanguage?
+  ) async throws -> [Entry] {
     guard let dbQueue = indexDBQueue else {
       throw DocsetSearchIndexError.noDatabaseQueue
     }
-    return try await DocsetSearcher.entries(forIndexDBQueue: dbQueue, rawQuery: rawQuery, type: type)
+    return try await DocsetSearcher.entries(forIndexDBQueue: dbQueue, rawQuery: rawQuery, type: type, language: language)
   }
 
-  func fetchEntries(forBasePath basePath: String) async throws -> [Entry] {
+  func fetchEntries(forBasePath basePath: String, language: EntryLanguage?) async throws -> [Entry] {
     guard let dbQueue = indexDBQueue else {
       throw DocsetSearchIndexError.noDatabaseQueue
     }
-    return try await DocsetSearcher.entries(forIndexDBQueue: dbQueue, basePath: basePath)
+    return try await DocsetSearcher.entries(forIndexDBQueue: dbQueue, basePath: basePath, language: language)
   }
 
 }

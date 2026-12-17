@@ -131,6 +131,10 @@ final class LookupListViewController<ListViewModel: LookupListViewModel>: BaseVi
       .drive(navigationItem.rx.title)
       .disposed(by: disposeBag)
 
+    if viewModel.isAppleAPIDocset {
+      setupLanguageMenu()
+    }
+
     Observable.combineLatest(
       viewModel.showsLoadingIndicator.asObservable(),
       showsCancelButton
@@ -215,6 +219,35 @@ final class LookupListViewController<ListViewModel: LookupListViewModel>: BaseVi
       .disposed(by: disposeBag)
   }
 
+  private func setupLanguageMenu() {
+    sceneState.lookupAppleDocCurrentLanguageDriver
+      .drive(with: self) { owner, language in
+        owner.navigationItem.subtitle = language.displayName
+      }
+      .disposed(by: disposeBag)
+
+    navigationItem.titleMenuProvider = { [weak self] _ in
+      guard let self = self else {
+        return nil
+      }
+      return buildAppleLanguageMenu()
+    }
+  }
+
+  private func buildAppleLanguageMenu() -> UIMenu {
+    UIMenu(
+      options: .singleSelection,
+      children: [AppleDocLanguage.swift, AppleDocLanguage.objc].map { language in
+        UIAction(
+          title: language.displayName,
+          state: language == self.sceneState.lookupAppleDocCurrentLanguage ? .on : .off
+        ) { [weak self] _ in
+          self?.sceneState.dispatch(action: .updateLookupAppleDocCurrentLanguage(language))
+        }
+      }
+    )
+  }
+
   // MARK: - UITableViewDelegate
 
   func tableView(_ tableView: UITableView, willSelectRowAt indexPath: IndexPath) -> IndexPath? {
@@ -252,6 +285,8 @@ private final class StubbedLookupListViewModel: LookupListViewModel {
   // MARK: - LookupListViewModel
 
   var title = Driver.just("Title")
+
+  var isAppleAPIDocset: Bool = false
 
   var hasSearchConstraints: Driver<Bool> = Driver.just(false)
 
