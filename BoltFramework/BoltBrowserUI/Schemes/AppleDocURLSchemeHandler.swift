@@ -61,10 +61,10 @@ public class AppleDocURLSchemeHandler: BaseURLSchemeHandler<AppleDocURLScheme>, 
     }
 
     do {
-      // FIXME: add support for switching source language
+      let language = SourceLanguage(urlLanguage: scheme.language) ?? .swift
       if let documentationData = try await AppleAPIDocumentationLoader.loadAppleDocumentationContent(
         scheme: scheme,
-        language: .swift
+        language: language
       ) {
         let response = URLResponse(
           url: url,

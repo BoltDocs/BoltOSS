@@ -20,7 +20,11 @@ import BoltURLSchemes
 
 public struct DashAppleAPIURLScheme: URLScheme {
 
-  private static let languagePrefixes = ["lc", "ls", "ld"]
+  public enum LanguagePrefix: String, CaseIterable {
+    case objc = "lc"
+    case swift = "ls"
+    case data = "ld"
+  }
 
   public var requestKey: String?
   public var hash: String?
@@ -31,10 +35,17 @@ public struct DashAppleAPIURLScheme: URLScheme {
     guard let requestKey = requestKey else {
       return nil
     }
-    for prefix in Self.languagePrefixes where requestKey.hasPrefix(prefix) {
-      return String(requestKey.dropFirst(prefix.count))
+    if let languagePrefix {
+      return String(requestKey.dropFirst(languagePrefix.rawValue.count))
     }
     return requestKey
+  }
+
+  public var languagePrefix: LanguagePrefix? {
+    if let requestKey {
+      return LanguagePrefix.allCases.first { requestKey.hasPrefix($0.rawValue) }
+    }
+    return nil
   }
 
   public var url: URL? {

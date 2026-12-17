@@ -41,9 +41,11 @@ final class DocPageURLConverterImp: DocPageURLConverter {
         let docPath = dashAppleAPIScheme.docPath,
         !docPath.isEmpty
       {
+        let language = dashAppleAPIScheme.languagePrefix.flatMap { appleDocURLLanguage(fromLanguagePrefix: $0) } ?? ""
         return AppleDocURLScheme(
           docsetUUID: uuidString,
           path: docPath,
+          language: language,
           hash: dashAppleAPIScheme.hash
         ).url
       }
@@ -66,6 +68,17 @@ final class DocPageURLConverterImp: DocPageURLConverter {
       return appleDocScheme.path
     }
     return nil
+  }
+
+  private func appleDocURLLanguage(fromLanguagePrefix languagePrefix: DashAppleAPIURLScheme.LanguagePrefix) -> String? {
+    switch languagePrefix {
+    case .objc:
+      return "objc"
+    case .swift:
+      return "swift"
+    case .data:
+      return nil
+    }
   }
 
 }
