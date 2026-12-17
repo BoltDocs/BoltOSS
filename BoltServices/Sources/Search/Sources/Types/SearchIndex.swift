@@ -24,7 +24,7 @@ import BoltTypes
 // FIXME: errors should not be directly thrown here
 package extension SearchIndex {
 
-  static func fetchAll(type: EntryType?) throws -> QueryInterfaceRequest<SearchIndex> {
+  static func fetchAll(type: EntryType?) -> QueryInterfaceRequest<SearchIndex> {
     var request = Self.all()
 
     if let type = type {
@@ -43,13 +43,9 @@ package extension SearchIndex {
 
     let pattern = try db.makeFTS5Pattern(rawPattern: "\"\(query)\"", forTable: queryIndex.databaseTableName)
 
-    var request = Self.joining(required: Self.queryIndex.filter(Column("perfect").match(pattern)))
-
-    if let type = type {
-      request = request.filter(type.keys.contains(Column("type")))
-    }
-
-    return request.limit(50)
+    return Self.fetchAll(type: type)
+      .joining(required: Self.queryIndex.filter(Column("perfect").match(pattern)))
+      .limit(50)
   }
 
   static func fetchPrefixMatch(db: Database, rawQuery: String, type: EntryType?) throws -> QueryInterfaceRequest<SearchIndex>? {
@@ -61,17 +57,9 @@ package extension SearchIndex {
 
     let pattern = try db.makeFTS5Pattern(rawPattern: "\"\(query)\"*", forTable: queryIndex.databaseTableName)
 
-    var request = Self.all()
-
-    if !query.isEmpty {
-      request = request.joining(required: Self.queryIndex.filter(Column("prefix").match(pattern)))
-    }
-
-    if let type = type {
-      request = request.filter(type.keys.contains(Column("type")))
-    }
-
-    return request.limit(50)
+    return Self.fetchAll(type: type)
+      .joining(required: Self.queryIndex.filter(Column("prefix").match(pattern)))
+      .limit(50)
   }
 
   static func fetchSuffixMatch(db: Database, rawQuery: String, type: EntryType?) throws -> QueryInterfaceRequest<SearchIndex>? {
@@ -83,17 +71,9 @@ package extension SearchIndex {
 
     let pattern = try db.makeFTS5Pattern(rawPattern: "\"\(query)\"", forTable: queryIndex.databaseTableName)
 
-    var request = Self.all()
-
-    if !query.isEmpty {
-      request = request.joining(required: Self.queryIndex.filter(Column("suffixes").match(pattern)))
-    }
-
-    if let type = type {
-      request = request.filter(type.keys.contains(Column("type")))
-    }
-
-    return request.limit(50)
+    return Self.fetchAll(type: type)
+      .joining(required: Self.queryIndex.filter(Column("suffixes").match(pattern)))
+      .limit(50)
   }
 
   static func fetchMiddleMatch(db: Database, rawQuery: String, type: EntryType?) throws -> QueryInterfaceRequest<SearchIndex>? {
@@ -105,17 +85,9 @@ package extension SearchIndex {
 
     let pattern = try db.makeFTS5Pattern(rawPattern: "\"\(query)\"*", forTable: queryIndex.databaseTableName)
 
-    var request = Self.all()
-
-    if !query.isEmpty {
-      request = request.joining(required: Self.queryIndex.filter(Column("suffixes").match(pattern)))
-    }
-
-    if let type = type {
-      request = request.filter(type.keys.contains(Column("type")))
-    }
-
-    return request.limit(50)
+    return Self.fetchAll(type: type)
+      .joining(required: Self.queryIndex.filter(Column("suffixes").match(pattern)))
+      .limit(50)
   }
 
 }
