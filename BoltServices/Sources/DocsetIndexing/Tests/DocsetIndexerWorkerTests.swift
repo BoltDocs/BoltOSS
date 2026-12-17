@@ -29,7 +29,7 @@ final class DocsetIndexerWorkerTests: XCTestCase {
         sql:
           """
           INSERT INTO searchindex (name, type, path) VALUES
-          ('FunctionA', 'func', '/docs/functionA'),
+          ('FunctionA', 'func', '/docs/functionA#<dash_entry_language=swift><dash_entry_name=A>anchor'),
           ('ClassB', 'class', '/docs/classB');
           """
       )
@@ -38,38 +38,34 @@ final class DocsetIndexerWorkerTests: XCTestCase {
     let dbQueue = try DatabaseQueue()
     for try await _ in DocsetIndexerWorker.createSearchIndex(withDatabaseQueue: dbQueue, dsIndexQueue: dsIdxQueue) { }
 
-    let count = try await dbQueue.read { db in
-      try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM searchindex")
+    try await dbQueue.read { db in
+      let entries = try SearchIndex.order(Column("id")).fetchAll(db)
+      XCTAssertEqual(entries.map(\.language), ["swift", ""])
+      XCTAssertEqual(entries.map(\.path), ["/docs/functionA#<dash_entry_name=A>anchor", "/docs/classB"])
     }
-
-    XCTAssertEqual(count, 2)
   }
 
   func testCreateQueryIndex() async throws {
-    let dbQueue = try await makeSearchIndexDatabase(entryCount: 0)
+    let dbQueue = try await makeSearchIndexDatabase(entryCount: 2)
 
-    try await dbQueue.write { db in
-      try db.execute(
-        sql:
-          """
-          INSERT INTO searchindex (id, name, type, path) VALUES
-          (1, 'FunctionA', 'func', '/docs/functionA'),
-          (2, 'ClassB', 'class', '/docs/classB');
-          """
-      )
-    }
-
-    for try await _ in DocsetIndexerWorker.createQueryIndex(withDatabaseQueue: dbQueue) { }
+    for try await _ in DocsetIndexerWorker.createQueryIndex(withDatabaseQueue: dbQueue, contentless: false) { }
 
     let queryIndex = try await dbQueue.read { db in
+      let pattern = try db.makeFTS5Pattern(rawPattern: "\"functionname`95`1\"", forTable: QueryIndex.databaseTableName)
       return try QueryIndex
-        .filter(Column("perfect").match(try FTS3Pattern(rawPattern: "\"ClassB\"")))
+        .select(Column("rowid"), AllColumns())
+        .filter(Column("perfect").match(pattern))
         .fetchOne(db)
     }
 
     XCTAssertEqual(
       queryIndex,
-      QueryIndex(searchId: 2, perfect: "classb", prefix: "class", suffixesString: "lassb assb ssb sb b")
+      QueryIndex(
+        id: 2,
+        perfect: "functionname`95`1",
+        prefix: "functionname`95`",
+        reversedSuffix: "1`95`emannoitcnu"
+      )
     )
   }
 
@@ -120,7 +116,7 @@ final class DocsetIndexerWorkerTests: XCTestCase {
     try await task.value
 
     let count = try await dbQueue.read { db in
-      try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM queryindex")
+      try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM queryindex WHERE queryindex MATCH 'perfect : \"functionname\"*'")
     }
 
     XCTAssertEqual(count, 0)

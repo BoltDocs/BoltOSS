@@ -63,7 +63,7 @@ struct DocsetSearcher: LoggerProvider {
     return try await withCheckedThrowingContinuation { continuation in
       do {
         try dbQueue.read { db in
-          let perfectRequest = try SearchIndex.fetchAll(type: type)
+          let perfectRequest = SearchIndex.fetchAll(type: type)
           let entries = try fetchEntries(forDB: db, request: perfectRequest)
           continuation.resume(returning: entries)
         }
@@ -89,13 +89,46 @@ struct DocsetSearcher: LoggerProvider {
             return true
           }
 
-          let perfectRequest = try SearchIndex.fetchPerfectMatch(rawQuery: rawQuery, type: type)
-          let prefixRequest = try SearchIndex.fetchPrefixMatch(rawQuery: rawQuery, type: type)
-          let suffixRequest = try SearchIndex.fetchSuffixMatch(rawQuery: rawQuery, type: type)
+          // FIXME: make EntryType customDebugStringConvertible and log in error message
 
-          let perfectEntries = try fetchEntries(forDB: db, request: perfectRequest, shouldInclude: duplicateResolution)
-          let prefixEntries = try fetchEntries(forDB: db, request: prefixRequest, shouldInclude: duplicateResolution)
-          let suffixEntries = try fetchEntries(forDB: db, request: suffixRequest, shouldInclude: duplicateResolution)
+          let perfectRequest: QueryInterfaceRequest<SearchIndex>? = {
+            do {
+              return try SearchIndex.fetchPerfectMatch(db: db, rawQuery: rawQuery, type: type)
+            } catch {
+              Self.logger.error("DocsetSearcher: failed to make perfect request for query: \(rawQuery), error: \(error)")
+            }
+            return nil
+          }()
+
+          let prefixRequest: QueryInterfaceRequest<SearchIndex>? = {
+            do {
+              return try SearchIndex.fetchPrefixMatch(db: db, rawQuery: rawQuery, type: type)
+            } catch {
+              Self.logger.error("DocsetSearcher: failed to make prefix request for query: \(rawQuery), error: \(error)")
+            }
+            return nil
+          }()
+
+          let suffixRequest: QueryInterfaceRequest<SearchIndex>? = {
+            do {
+              return try SearchIndex.fetchSuffixMatch(db: db, rawQuery: rawQuery, type: type)
+            } catch {
+              Self.logger.error("DocsetSearcher: failed to make suffix request for query: \(rawQuery), error: \(error)")
+            }
+            return nil
+          }()
+
+          let perfectEntries = try perfectRequest.map { request in
+            try fetchEntries(forDB: db, request: request, shouldInclude: duplicateResolution)
+          } ?? []
+
+          let prefixEntries = try prefixRequest.map { request in
+            try fetchEntries(forDB: db, request: request, shouldInclude: duplicateResolution)
+          } ?? []
+
+          let suffixEntries = try suffixRequest.map { request in
+            try fetchEntries(forDB: db, request: request, shouldInclude: duplicateResolution)
+          } ?? []
 
           continuation.resume(returning: perfectEntries + prefixEntries + suffixEntries)
         }

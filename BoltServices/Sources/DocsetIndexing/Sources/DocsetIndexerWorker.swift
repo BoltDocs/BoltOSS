@@ -17,6 +17,7 @@
 import GRDB
 import Logging
 
+import BoltTypes
 import BoltUtils
 
 struct DocsetIndexerWorker: LoggerProvider {
@@ -63,15 +64,20 @@ struct DocsetIndexerWorker: LoggerProvider {
         try dsIdxQueue.read { dsIdxDB in
           if try dsIdxDB.tableExists("searchindex") {
             let searchIndexCount = try DashIndex.fetchCount(dsIdxDB)
-            let searchIndices = try DashIndex.fetchCursor(dsIdxDB)
+            let searchIndices = try DashIndex
+              .order(literal: "\(literal: EntryType.sortingOrderCaseSQL(forColumn: "type")), LENGTH(name)")
+              .fetchCursor(dsIdxDB)
             var currentCount = 0
             while let dashSearchIndex = try searchIndices.next() {
               try token.checkCancellation()
 
+              let (path, language) = stripLanguage(fromPath: dashSearchIndex.path)
+
               let searchIndex = SearchIndex(
                 name: dashSearchIndex.name,
                 type: dashSearchIndex.type,
-                path: dashSearchIndex.path
+                path: path,
+                language: language
               )
 
               do {
@@ -94,9 +100,8 @@ struct DocsetIndexerWorker: LoggerProvider {
                 """
             )!
 
-            let zIndices = try ZIndex.fetchCursor(
-              dsIdxDB,
-              sql:
+            let zIndices = try SQLRequest<ZIndex>(
+              literal:
                 """
                 SELECT ztokenname AS name,
                   ztypename AS type,
@@ -109,8 +114,9 @@ struct DocsetIndexerWorker: LoggerProvider {
                   ON ztokenmetainformation.zfile = zfilepath.z_pk
                 INNER JOIN ztokentype
                   ON ztoken.ztokentype = ztokentype.z_pk
+                ORDER BY \(literal: EntryType.sortingOrderCaseSQL(forColumn: "ztypename")), LENGTH(ztokenname)
                 """
-            )
+            ).fetchCursor(dsIdxDB)
 
             var currentCount = 0
             while let zIndex = try zIndices.next() {
@@ -157,7 +163,7 @@ struct DocsetIndexerWorker: LoggerProvider {
     }
   }
 
-  static func createQueryIndex(withDatabaseQueue dbQueue: DatabaseQueue) -> AsyncThrowingStream<Double, Error> {
+  static func createQueryIndex(withDatabaseQueue dbQueue: DatabaseQueue, contentless: Bool = true) -> AsyncThrowingStream<Double, Error> {
     return AsyncThrowingStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
       let token = CancellationToken()
       continuation.onTermination = { termination in
@@ -169,30 +175,49 @@ struct DocsetIndexerWorker: LoggerProvider {
       let indexingWork: (Database) throws -> Void = { db in
         let searchCount = try SearchIndex.fetchCount(db)
 
-        let searchIndices = try SearchIndex.fetchCursor(db)
+        let searchIndices = try SearchIndex
+          .order(Column("id"))
+          .fetchCursor(db)
 
         var currentCount = 0
+
         while let searchIndex = try searchIndices.next() {
           try token.checkCancellation()
+
           if let queryIndex = searchIndex.generatedQueryIndex {
             do {
               try queryIndex.insert(db)
-              currentCount += 1
-
-              // TODO: more granular progress reporting
-              if currentCount.isMultiple(of: 100) {
-                continuation.yield(Double(currentCount) / Double(searchCount))
-              }
             } catch {
               Self.logger.warning("Unable to insert query index: \(String(describing: queryIndex))")
+              continue
             }
           }
+
+          if let trigramIndex = searchIndex.generatedTrigramIndex {
+            do {
+              try trigramIndex.insert(db)
+            } catch {
+              Self.logger.warning("Unable to insert trigram index: \(String(describing: trigramIndex))")
+            }
+          }
+
+          currentCount += 1
+
+          // TODO: more granular progress reporting
+          if currentCount.isMultiple(of: 100) {
+            continuation.yield(Double(currentCount) / Double(searchCount))
+          }
         }
+
+        try token.checkCancellation()
+
+        try db.execute(sql: "INSERT INTO queryindex(queryindex) VALUES('optimize')")
+        try db.execute(sql: "INSERT INTO trigramindex(trigramindex) VALUES('optimize')")
       }
 
       do {
         try dbQueue.write { db in
-          try IndexDatabase.createQueryIndexTable(db)
+          try IndexDatabase.createQueryIndexTables(db, contentless: contentless)
         }
       } catch {
         continuation.finish(throwing: error)
@@ -216,6 +241,15 @@ struct DocsetIndexerWorker: LoggerProvider {
         }
       }
     }
+  }
+
+  private static func stripLanguage(fromPath path: String) -> (path: String, language: String) {
+    var language = ""
+    let newPath = path.replacing(#/<dash_entry_language=([^<>]*)>/#) { match in
+      language = String(match.output.1)
+      return ""
+    }
+    return (newPath, language)
   }
 
 }
