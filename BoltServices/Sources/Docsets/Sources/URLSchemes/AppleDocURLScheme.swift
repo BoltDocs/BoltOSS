@@ -23,6 +23,7 @@ public struct AppleDocURLScheme: URLScheme {
   public var docsetUUID: String
   public var docsetFileName: String
   public var path: String
+  public var language: String
   public var hash: String?
 
   public static var scheme = "bolt-apple-doc"
@@ -38,6 +39,9 @@ public struct AppleDocURLScheme: URLScheme {
     }
 
     components.path = componentsPath
+    if !language.isEmpty {
+      components.queryItems = [URLQueryItem(name: "language", value: language)]
+    }
     components.fragment = hash
 
     return components.url
@@ -46,16 +50,18 @@ public struct AppleDocURLScheme: URLScheme {
   public init(
     docsetUUID: String,
     path: String,
+    language: String = "",
     hash: String? = nil
   ) {
     self.docsetUUID = docsetUUID
     self.docsetFileName = ""
     self.path = path
+    self.language = language
     self.hash = hash
   }
 
   public init?(url: URL) {
-    // bolt-apple-doc://UUID/path#anchor
+    // bolt-apple-doc://UUID/path?language=lang#anchor
     guard
       let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
       components.scheme == Self.scheme,
@@ -70,6 +76,8 @@ public struct AppleDocURLScheme: URLScheme {
     self.docsetFileName = docsetFileName
 
     self.path = components.path
+    let languageItem = components.queryItems?.first { $0.name == "language" }
+    self.language = languageItem?.value ?? ""
     self.hash = components.fragment
   }
 
