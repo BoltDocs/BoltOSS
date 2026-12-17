@@ -38,7 +38,7 @@ final class SearchServiceTests: XCTestCase {
       )
     }
 
-    let result = try await DocsetSearcher.typeList(forIndexDBQueue: dbQueue)
+    let result = try await DocsetSearcher.typeList(forIndexDBQueue: dbQueue, language: nil)
     XCTAssertEqual(result.count, 1)
     XCTAssertEqual(result[0].typeName, "Function")
     XCTAssertEqual(result[0].count, 3)
@@ -57,7 +57,7 @@ final class SearchServiceTests: XCTestCase {
       )
     }
 
-    let result = try await DocsetSearcher.typeList(forIndexDBQueue: dbQueue)
+    let result = try await DocsetSearcher.typeList(forIndexDBQueue: dbQueue, language: nil)
     XCTAssertEqual(result.count, 2)
     XCTAssertEqual(result[0].typeName, "Class")
     XCTAssertEqual(result[1].typeName, "Function")

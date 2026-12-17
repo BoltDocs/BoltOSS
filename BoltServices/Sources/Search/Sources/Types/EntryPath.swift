@@ -16,6 +16,7 @@
 
 import Foundation
 
+import BoltTypes
 import BoltUtils
 
 public struct EntryPath {
@@ -23,6 +24,8 @@ public struct EntryPath {
   public var path: String
 
   public var name: String?
+
+  public var language: EntryLanguage?
   public var originalName: String?
   public var titleDescription: String?
   public var menuDescription: String?
@@ -54,6 +57,9 @@ public struct EntryPath {
     self.path = path
 
     name = fields["name"]
+    if let dashLanguage = fields["entry_language"] {
+      language = EntryLanguage(value: dashLanguage)
+    }
     originalName = fields["originalName"]
     titleDescription = fields["titleDescription"]
     menuDescription = fields["menuDescription"]

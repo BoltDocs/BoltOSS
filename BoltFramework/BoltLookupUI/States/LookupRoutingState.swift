@@ -106,6 +106,8 @@ final class LookupRoutingState: HasDisposeBag {
 
   var hasTableOfContents: Driver<Bool> { sceneState.lookupHasTableOfContents }
 
+  var appleDocCurrentLanguage: Driver<AppleDocLanguage> { sceneState.lookupAppleDocCurrentLanguageDriver }
+
   private let searchQueryRelay = BehaviorRelay<String>(value: "")
   lazy var searchQuery: Driver<String> = { searchQueryRelay.asDriver() }()
 

@@ -36,6 +36,8 @@ final class LookupAllEntriesViewModel: LookupListViewModel {
   private let _title = BehaviorRelay<String>(value: "")
   lazy var title: Driver<String> = { _title.asDriver() }()
 
+  var isAppleAPIDocset: Bool { docset.isAppleAPIDocset }
+
   private let _hasSearchConstraints = BehaviorRelay<Bool>(value: false)
   lazy var hasSearchConstraints: Driver<Bool> = { _hasSearchConstraints.asDriver() }()
 
@@ -90,19 +92,24 @@ final class LookupAllEntriesViewModel: LookupListViewModel {
       .bind(to: _showsLoadingIndicator)
       .disposed(by: disposeBag)
 
+    let queryLanguage: Observable<EntryLanguage?> = routingState.appleDocCurrentLanguage
+      .map { [isAppleAPIDocset] in isAppleAPIDocset ? $0.entryLanguage : nil }
+      .asObservable()
+
     Observable.combineLatest(
       routingState.searchQuery.asObservable(),
       routingState.presentsLookupListDriver.asObservable(),
-      routingState.searchScope.asObservable()
+      routingState.searchScope.asObservable(),
+      queryLanguage
     )
-    .filter { _, presentsLookupList, searchScope in
+    .filter { _, presentsLookupList, searchScope, _ in
       return presentsLookupList && searchScope == .types
     }
-    .flatMapLatest { [docset, searchService, activityIndicator] queryString, _, _ -> Observable<Result<[LookupListCellItem], Error>> in
+    .flatMapLatest { [docset, searchService, activityIndicator] queryString, _, _, queryLanguage -> Observable<Result<[LookupListCellItem], Error>> in
       if queryString.isEmpty {
         return Single<[TypeCountPair]>.create {
           let docsetSearchIndex = await searchService.searchIndex(forDocset: docset)
-          return try await docsetSearchIndex.fetchTypeList()
+          return try await docsetSearchIndex.fetchTypeList(language: queryLanguage)
         }
         .map { types -> [LookupListTypeItem] in
           return types.map { type in
@@ -115,7 +122,7 @@ final class LookupAllEntriesViewModel: LookupListViewModel {
       } else {
         return Single<[Entry]>.create {
           let docsetSearchIndex = await searchService.searchIndex(forDocset: docset)
-          return try await docsetSearchIndex.fetchEntries(forQuery: queryString, type: nil)
+          return try await docsetSearchIndex.fetchEntries(forQuery: queryString, type: nil, language: queryLanguage)
         }
         .map { entries -> [LookupListEntryItem] in
           return entries.map { entry in

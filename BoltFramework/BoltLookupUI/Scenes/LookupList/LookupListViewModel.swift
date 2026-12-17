@@ -22,6 +22,8 @@ protocol LookupListViewModel {
 
   var title: Driver<String> { get }
 
+  var isAppleAPIDocset: Bool { get }
+
   var hasSearchConstraints: Driver<Bool> { get }
 
   var showsLoadingIndicator: Driver<Bool> { get }

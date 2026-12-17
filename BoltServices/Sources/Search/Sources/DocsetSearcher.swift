@@ -26,12 +26,12 @@ import BoltUtils
 
 struct DocsetSearcher: LoggerProvider {
 
-  static func typeList(forIndexDBQueue dbQueue: DatabaseQueue) async throws -> [TypeCountPair] {
+  static func typeList(forIndexDBQueue dbQueue: DatabaseQueue, language: EntryLanguage?) async throws -> [TypeCountPair] {
     let timeStamp = CACurrentMediaTime()
     let result = try await withCheckedThrowingContinuation { continuation in
       do {
         try dbQueue.read { db in
-          var result = try TypeCountPair.fetchUnsortedRawPairs().fetchAll(db)
+          var result = try TypeCountPair.fetchUnsortedRawPairs(language: language).fetchAll(db)
           result = result.reduce(into: [TypeCountPair]()) { partialResult, pair in
             guard let typeSingular = pair.type?.singular else {
               return
@@ -59,11 +59,15 @@ struct DocsetSearcher: LoggerProvider {
     return result
   }
 
-  static func allEntries(forIndexDBQueue dbQueue: DatabaseQueue, type: EntryType?) async throws -> [Entry] {
+  static func allEntries(
+    forIndexDBQueue dbQueue: DatabaseQueue,
+    type: EntryType?,
+    language: EntryLanguage?
+  ) async throws -> [Entry] {
     return try await withCheckedThrowingContinuation { continuation in
       do {
         try dbQueue.read { db in
-          let perfectRequest = SearchIndex.fetchAll(type: type)
+          let perfectRequest = SearchIndex.fetchAll(type: type, entryLanguage: language)
           let entries = try fetchEntries(forDB: db, request: perfectRequest)
           continuation.resume(returning: entries)
         }
@@ -73,7 +77,12 @@ struct DocsetSearcher: LoggerProvider {
     }
   }
 
-  static func entries(forIndexDBQueue dbQueue: DatabaseQueue, rawQuery: String, type: EntryType?) async throws -> [Entry] {
+  static func entries(
+    forIndexDBQueue dbQueue: DatabaseQueue,
+    rawQuery: String,
+    type: EntryType?,
+    language: EntryLanguage?
+  ) async throws -> [Entry] {
     // always fetch perfect, prefix and suffix matches
     // perfect matches comes first, then prefix and suffix
     return try await withCheckedThrowingContinuation { continuation in
@@ -93,7 +102,7 @@ struct DocsetSearcher: LoggerProvider {
 
           let perfectRequest: QueryInterfaceRequest<SearchIndex>? = {
             do {
-              return try SearchIndex.fetchPerfectMatch(db: db, rawQuery: rawQuery, type: type)
+              return try SearchIndex.fetchPerfectMatch(db: db, rawQuery: rawQuery, type: type, entryLanguage: language)
             } catch {
               Self.logger.error("DocsetSearcher: failed to make perfect request for query: \(rawQuery), error: \(error)")
             }
@@ -102,7 +111,7 @@ struct DocsetSearcher: LoggerProvider {
 
           let prefixRequest: QueryInterfaceRequest<SearchIndex>? = {
             do {
-              return try SearchIndex.fetchPrefixMatch(db: db, rawQuery: rawQuery, type: type)
+              return try SearchIndex.fetchPrefixMatch(db: db, rawQuery: rawQuery, type: type, entryLanguage: language)
             } catch {
               Self.logger.error("DocsetSearcher: failed to make prefix request for query: \(rawQuery), error: \(error)")
             }
@@ -111,7 +120,7 @@ struct DocsetSearcher: LoggerProvider {
 
           let suffixRequest: QueryInterfaceRequest<SearchIndex>? = {
             do {
-              return try SearchIndex.fetchSuffixMatch(db: db, rawQuery: rawQuery, type: type)
+              return try SearchIndex.fetchSuffixMatch(db: db, rawQuery: rawQuery, type: type, entryLanguage: language)
             } catch {
               Self.logger.error("DocsetSearcher: failed to make suffix request for query: \(rawQuery), error: \(error)")
             }
@@ -138,13 +147,16 @@ struct DocsetSearcher: LoggerProvider {
     }
   }
 
-  static func entries(forIndexDBQueue dbQueue: DatabaseQueue, basePath: String) async throws -> [Entry] {
+  static func entries(
+    forIndexDBQueue dbQueue: DatabaseQueue,
+    basePath: String,
+    language: EntryLanguage?
+  ) async throws -> [Entry] {
     return try await withCheckedThrowingContinuation { continuation in
       do {
         try dbQueue.read { db in
-          let request = SearchIndex.filter(
-            Column("path").like("\(basePath)#%")
-          )
+          let request = SearchIndex.fetchAll(type: nil, entryLanguage: language)
+            .filter(Column("path").like("\(basePath)#%"))
           let entries = try fetchEntries(forDB: db, request: request)
           continuation.resume(returning: entries)
         }

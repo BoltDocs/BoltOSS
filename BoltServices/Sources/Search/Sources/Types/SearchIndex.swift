@@ -24,17 +24,26 @@ import BoltTypes
 // FIXME: errors should not be directly thrown here
 package extension SearchIndex {
 
-  static func fetchAll(type: EntryType?) -> QueryInterfaceRequest<SearchIndex> {
+  static func fetchAll(type: EntryType?, entryLanguage: EntryLanguage?) -> QueryInterfaceRequest<SearchIndex> {
     var request = Self.all()
 
     if let type = type {
       request = request.filter(type.keys.contains(Column("type")))
     }
 
+    if let entryLanguage {
+      request = request.filter(entryLanguage.filterExpression)
+    }
+
     return request
   }
 
-  static func fetchPerfectMatch(db: Database, rawQuery: String, type: EntryType?) throws -> QueryInterfaceRequest<SearchIndex>? {
+  static func fetchPerfectMatch(
+    db: Database,
+    rawQuery: String,
+    type: EntryType?,
+    entryLanguage: EntryLanguage?
+  ) throws -> QueryInterfaceRequest<SearchIndex>? {
     let query = rawQuery.makeQueryPerfect()
 
     guard !query.isEmpty else {
@@ -43,12 +52,17 @@ package extension SearchIndex {
 
     let pattern = try db.makeFTS5Pattern(rawPattern: "\"\(query)\"", forTable: queryIndex.databaseTableName)
 
-    return Self.fetchAll(type: type)
+    return Self.fetchAll(type: type, entryLanguage: entryLanguage)
       .joining(required: Self.queryIndex.filter(Column("perfect").match(pattern)))
       .limit(50)
   }
 
-  static func fetchPrefixMatch(db: Database, rawQuery: String, type: EntryType?) throws -> QueryInterfaceRequest<SearchIndex>? {
+  static func fetchPrefixMatch(
+    db: Database,
+    rawQuery: String,
+    type: EntryType?,
+    entryLanguage: EntryLanguage?
+  ) throws -> QueryInterfaceRequest<SearchIndex>? {
     let query = rawQuery.makeQueryPerfect()
 
     guard !query.isEmpty else {
@@ -57,12 +71,17 @@ package extension SearchIndex {
 
     let pattern = try db.makeFTS5Pattern(rawPattern: "\"\(query)\"*", forTable: queryIndex.databaseTableName)
 
-    return Self.fetchAll(type: type)
+    return Self.fetchAll(type: type, entryLanguage: entryLanguage)
       .joining(required: Self.queryIndex.filter(Column("prefix").match(pattern)))
       .limit(50)
   }
 
-  static func fetchSuffixMatch(db: Database, rawQuery: String, type: EntryType?) throws -> QueryInterfaceRequest<SearchIndex>? {
+  static func fetchSuffixMatch(
+    db: Database,
+    rawQuery: String,
+    type: EntryType?,
+    entryLanguage: EntryLanguage?
+  ) throws -> QueryInterfaceRequest<SearchIndex>? {
     let query = rawQuery.makeQueryReversed()
 
     guard !query.isEmpty else {
@@ -71,12 +90,17 @@ package extension SearchIndex {
 
     let pattern = try db.makeFTS5Pattern(rawPattern: "\"\(query)\"*", forTable: queryIndex.databaseTableName)
 
-    return Self.fetchAll(type: type)
+    return Self.fetchAll(type: type, entryLanguage: entryLanguage)
       .joining(required: Self.queryIndex.filter(Column("reversed_suffix").match(pattern)))
       .limit(50)
   }
 
-  static func fetchMiddleMatch(db: Database, rawQuery: String, type: EntryType?) throws -> QueryInterfaceRequest<SearchIndex>? {
+  static func fetchMiddleMatch(
+    db: Database,
+    rawQuery: String,
+    type: EntryType?,
+    entryLanguage: EntryLanguage?
+  ) throws -> QueryInterfaceRequest<SearchIndex>? {
     let query = rawQuery.filter { !$0.isWhitespace }
 
     guard query.unicodeScalars.count >= 3 else {
@@ -86,7 +110,7 @@ package extension SearchIndex {
     let escapedQuery = query.replacingOccurrences(of: "\"", with: "\"\"")
     let pattern = try db.makeFTS5Pattern(rawPattern: "\"\(escapedQuery)\"", forTable: trigramIndex.databaseTableName)
 
-    return Self.fetchAll(type: type)
+    return Self.fetchAll(type: type, entryLanguage: entryLanguage)
       .joining(required: Self.trigramIndex.filter(Column("middle").match(pattern)))
       .limit(50)
   }

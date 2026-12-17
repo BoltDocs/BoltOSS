@@ -39,7 +39,7 @@ public struct TypeCountPair: Codable, FetchableRecord {
 
 public extension TypeCountPair {
 
-  static func fetchPairs() -> SQLRequest<TypeCountPair> {
+  static func fetchPairs(language: EntryLanguage?) -> SQLRequest<TypeCountPair> {
     let sortingOrderCase = EntryType.sortingOrderCaseSQL(forColumn: "type")
     // swiftlint:disable indentation_width
     let queryLiteral: SQL = """
@@ -47,6 +47,7 @@ public extension TypeCountPair {
                                    COUNT(type) AS 'count',
                                    \(literal: sortingOrderCase) AS type_index
                             FROM searchindex
+                            \(literal: language?.whereClause ?? "")
                             GROUP BY type_index
                             ORDER BY type_index;
                             """
@@ -54,8 +55,12 @@ public extension TypeCountPair {
     return SQLRequest<TypeCountPair>(literal: queryLiteral)
   }
 
-  static func fetchUnsortedRawPairs() -> SQLRequest<TypeCountPair> {
-    let queryLiteral: SQL = "SELECT type, COUNT(type) AS 'count' FROM searchindex GROUP BY type"
+  static func fetchUnsortedRawPairs(language: EntryLanguage?) -> SQLRequest<TypeCountPair> {
+    let queryLiteral: SQL = """
+      SELECT type, COUNT(type) AS 'count' FROM searchindex
+      \(literal: language?.whereClause ?? "")
+      GROUP BY type
+      """
     return SQLRequest<TypeCountPair>(literal: queryLiteral)
   }
 
