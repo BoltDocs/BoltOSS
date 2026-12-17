@@ -63,7 +63,7 @@ struct DocsetSearcher: LoggerProvider {
     return try await withCheckedThrowingContinuation { continuation in
       do {
         try dbQueue.read { db in
-          let perfectRequest = try SearchIndex.fetchAll(type: type)
+          let perfectRequest = SearchIndex.fetchAll(type: type)
           let entries = try fetchEntries(forDB: db, request: perfectRequest)
           continuation.resume(returning: entries)
         }
