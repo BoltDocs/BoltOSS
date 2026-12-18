@@ -43,7 +43,11 @@ let package = Package(
         .product(name: "Logging", package: "swift-log"),
         .product(name: "BoltDocsetIndexing", package: "BoltServices"),
       ],
-      swiftSettings: [.enableUpcomingFeature("ApproachableConcurrency")]
+      swiftSettings: [
+        .unsafeFlags(["-warn-soft-deprecated"]),
+        .enableUpcomingFeature("ApproachableConcurrency"),
+        .enableUpcomingFeature("MemberImportVisibility"),
+      ]
     ),
   ]
 )
