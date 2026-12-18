@@ -26,11 +26,25 @@ public struct DocsetPagePath {
   public let fragment: String?
   public let percentEncodedFragment: String?
 
-  public init(path: String, fragment: String?) {
+  public init(
+    path: String,
+    percentEncodedPath: String,
+    fragment: String?,
+    percentEncodedFragment: String?
+  ) {
     self.path = path
     self.fragment = fragment
-    self.percentEncodedPath = path.percentEncodeIfNeeded(.urlPathAllowed)
-    self.percentEncodedFragment = fragment?.percentEncodeIfNeeded(.urlFragmentAllowed)
+    self.percentEncodedPath = percentEncodedPath
+    self.percentEncodedFragment = percentEncodedFragment
+  }
+
+  public init(path: String, fragment: String?) {
+    self.init(
+      path: path,
+      percentEncodedPath: path.percentEncodeIfNeeded(.urlPathAllowed),
+      fragment: fragment,
+      percentEncodedFragment: fragment?.percentEncodeIfNeeded(.urlFragmentAllowed)
+    )
   }
 
   public init(pathFragment: String) {
