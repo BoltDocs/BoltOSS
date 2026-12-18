@@ -27,7 +27,7 @@ public struct DashAppleAPIURLScheme: URLScheme {
   }
 
   public var requestKey: String?
-  public var hash: String?
+  public var fragment: String?
 
   public static var scheme = "dash-apple-api"
 
@@ -53,13 +53,13 @@ public struct DashAppleAPIURLScheme: URLScheme {
     components.scheme = Self.scheme
     components.host = "load"
     components.queryItems = [URLQueryItem(name: "request_key", value: requestKey)]
-    components.fragment = hash
+    components.fragment = fragment
     return components.url
   }
 
-  public init(requestKey: String, hash: String? = nil) {
+  public init(requestKey: String, fragment: String? = nil) {
     self.requestKey = requestKey
-    self.hash = hash
+    self.fragment = fragment
   }
 
   public init?(url: URL) {
@@ -73,7 +73,7 @@ public struct DashAppleAPIURLScheme: URLScheme {
     }
     // swiftlint:disable:next trailing_closure
     self.requestKey = components.queryItems?.first(where: { $0.name == "request_key" })?.value
-    self.hash = components.fragment
+    self.fragment = components.fragment
   }
 
   public init?(urlString: String) {

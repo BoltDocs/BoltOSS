@@ -46,7 +46,7 @@ final class DocPageURLConverterImp: DocPageURLConverter {
           docsetUUID: uuidString,
           path: docPath,
           language: language,
-          hash: dashAppleAPIScheme.hash
+          fragment: dashAppleAPIScheme.fragment
         ).url
       }
       return url
