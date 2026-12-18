@@ -46,7 +46,7 @@ final class AppleAPIDocumentationLoader {
     language: SourceLanguage
   ) async throws -> Data? {
     let docsetUUID = scheme.docsetUUID
-    var path = scheme.path
+    var path = scheme.path(percentEncoded: false)
 
     guard path.starts(with: "/data/"), path.pathExtension == "json" else {
       return nil

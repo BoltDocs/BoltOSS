@@ -45,7 +45,7 @@ public class AppleDocURLSchemeHandler: BaseURLSchemeHandler<AppleDocURLScheme>, 
   }
 
   override public func load(forURL url: URL, scheme: AppleDocURLScheme) async -> (URLResponse, Data)? {
-    let path = scheme.path
+    let path = scheme.path(percentEncoded: false)
 
     if !path.isEmpty, path != "/" {
       if let data = fileDataForRenderAsset(atPath: path) {

@@ -22,9 +22,16 @@ public struct AppleDocURLScheme: URLScheme {
 
   public var docsetUUID: String
   public var docsetFileName: String
-  public var path: String
+  public var pagePath: DocsetPagePath
   public var language: String
-  public var fragment: String?
+
+  public func path(percentEncoded: Bool) -> String {
+    percentEncoded ? pagePath.percentEncodedPath : pagePath.path
+  }
+
+  public func fragment(percentEncoded: Bool) -> String? {
+    percentEncoded ? pagePath.percentEncodedFragment : pagePath.fragment
+  }
 
   public static var scheme = "bolt-apple-doc"
 
@@ -33,16 +40,18 @@ public struct AppleDocURLScheme: URLScheme {
     components.scheme = Self.scheme
     components.host = docsetUUID
 
-    var componentsPath = path
+    var componentsPath = path(percentEncoded: true)
     if !componentsPath.isEmpty, !componentsPath.starts(with: "/") {
       componentsPath = "/" + componentsPath
     }
 
-    components.path = componentsPath
+    components.percentEncodedPath = componentsPath
+
     if !language.isEmpty {
       components.queryItems = [URLQueryItem(name: "language", value: language)]
     }
-    components.fragment = fragment
+
+    components.percentEncodedFragment = fragment(percentEncoded: true)
 
     return components.url
   }
@@ -55,9 +64,8 @@ public struct AppleDocURLScheme: URLScheme {
   ) {
     self.docsetUUID = docsetUUID
     self.docsetFileName = ""
-    self.path = path
+    self.pagePath = DocsetPagePath(path: path, fragment: fragment)
     self.language = language
-    self.fragment = fragment
   }
 
   public init?(url: URL) {
@@ -75,10 +83,14 @@ public struct AppleDocURLScheme: URLScheme {
     self.docsetUUID = id
     self.docsetFileName = docsetFileName
 
-    self.path = components.path
+    self.pagePath = DocsetPagePath(
+      path: components.path,
+      percentEncodedPath: components.percentEncodedPath,
+      fragment: components.fragment,
+      percentEncodedFragment: components.percentEncodedFragment
+    )
     let languageItem = components.queryItems?.first { $0.name == "language" }
     self.language = languageItem?.value ?? ""
-    self.fragment = components.fragment
   }
 
   public init?(urlString: String) {

@@ -42,6 +42,7 @@ final class DocPageURLConverterImp: DocPageURLConverter {
         !docPath.isEmpty
       {
         let language = dashAppleAPIScheme.languagePrefix.flatMap { appleDocURLLanguage(fromLanguagePrefix: $0) } ?? ""
+        // FIXME: check if path and fragment are ensured to be non-encoded
         return AppleDocURLScheme(
           docsetUUID: uuidString,
           path: docPath,
@@ -65,7 +66,7 @@ final class DocPageURLConverterImp: DocPageURLConverter {
       return path
     } else if let appleDocScheme = AppleDocURLScheme(url: url) {
       // FIXME: properly handle fragments and add related tests
-      return appleDocScheme.path
+      return appleDocScheme.path(percentEncoded: false)
     }
     return nil
   }
