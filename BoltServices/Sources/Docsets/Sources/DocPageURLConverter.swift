@@ -37,7 +37,7 @@ final class DocPageURLConverterImp: DocPageURLConverter {
   func url(forEntryPath entryPath: String, docsetUUID uuidString: String) -> URL? {
     if let url = URL(string: entryPath), let scheme = url.scheme, !scheme.isEmpty {
       if
-        let dashAppleAPIScheme = DashAppleAPIURLScheme(url: url),
+        let dashAppleAPIScheme = DashAppleAPIEntryURL(string: entryPath),
         let docPath = dashAppleAPIScheme.docPath,
         !docPath.isEmpty
       {
@@ -71,7 +71,7 @@ final class DocPageURLConverterImp: DocPageURLConverter {
     return nil
   }
 
-  private func appleDocURLLanguage(fromLanguagePrefix languagePrefix: DashAppleAPIURLScheme.LanguagePrefix) -> String? {
+  private func appleDocURLLanguage(fromLanguagePrefix languagePrefix: DashAppleAPIEntryURL.LanguagePrefix) -> String? {
     switch languagePrefix {
     case .objc:
       return "objc"
