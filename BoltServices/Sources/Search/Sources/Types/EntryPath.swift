@@ -46,12 +46,22 @@ public struct EntryPath {
 
   public init(rawPath: String) {
     var fields = [Substring: String]()
+    var hasStrippedTags = false
 
-    let path = rawPath.replacing(#/<dash_entry_([^=>]*)(?:=([^>]*))?>/#) { match in
+    var path = rawPath.replacing(#/<dash_entry_([^=>]*)(?:=([^>]*))?>/#) { match in
+      hasStrippedTags = true
       if let value = match.output.2 {
         fields[match.output.1] = String(value)
       }
       return ""
+    }
+
+    if
+      hasStrippedTags,
+      let hashIndex = path.firstIndex(of: "#"),
+      path.index(after: hashIndex) == path.endIndex
+    {
+      path.remove(at: hashIndex)
     }
 
     self.path = path

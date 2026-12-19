@@ -245,9 +245,18 @@ struct DocsetIndexerWorker: LoggerProvider {
 
   private static func stripLanguage(fromPath path: String) -> (path: String, language: String) {
     var language = ""
-    let newPath = path.replacing(#/<dash_entry_language=([^<>]*)>/#) { match in
+    var hasStrippedTag = false
+    var newPath = path.replacing(#/<dash_entry_language=([^<>]*)>/#) { match in
+      hasStrippedTag = true
       language = String(match.output.1)
       return ""
+    }
+    if
+      hasStrippedTag,
+      let hashIndex = newPath.firstIndex(of: "#"),
+      newPath.index(after: hashIndex) == newPath.endIndex
+    {
+      newPath.remove(at: hashIndex)
     }
     return (newPath, language)
   }
