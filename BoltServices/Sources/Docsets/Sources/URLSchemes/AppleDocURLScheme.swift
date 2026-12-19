@@ -56,16 +56,19 @@ public struct AppleDocURLScheme: URLScheme {
     return components.url
   }
 
-  public init(
-    docsetUUID: String,
-    path: String,
-    language: String = "",
-    fragment: String? = nil
-  ) {
+  public init(docsetUUID: String, pagePath: DocsetPagePath, language: String) {
     self.docsetUUID = docsetUUID
     self.docsetFileName = ""
-    self.pagePath = DocsetPagePath(path: path, fragment: fragment)
+    self.pagePath = pagePath
     self.language = language
+  }
+
+  public init(docsetUUID: String, path: String, language: String, fragment: String?) {
+    self.init(
+      docsetUUID: docsetUUID,
+      pagePath: DocsetPagePath(path: path, fragment: fragment),
+      language: language
+    )
   }
 
   public init?(url: URL) {

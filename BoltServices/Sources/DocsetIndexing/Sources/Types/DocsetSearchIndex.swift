@@ -65,18 +65,24 @@ public final class DocsetSearchIndex: Sendable, CustomStringConvertible, LoggerP
 
   let docsetPath: String
   let identifier: String
+  let isAppleAPIDocset: Bool
 
   package let indexDBQueue: DatabaseQueue?
 
   private let indexDBPath: String
 
   public convenience init(docset: Docset) async {
-    await self.init(docsetPath: docset.path, identifier: docset.identifier)
+    await self.init(
+      docsetPath: docset.path,
+      identifier: docset.identifier,
+      isAppleAPIDocset: docset.isAppleAPIDocset
+    )
   }
 
-  public init(docsetPath: String, identifier: String) async {
+  public init(docsetPath: String, identifier: String, isAppleAPIDocset: Bool) async {
     self.docsetPath = docsetPath
     self.identifier = identifier
+    self.isAppleAPIDocset = isAppleAPIDocset
 
     statusDriver = statusRelay.asDriverOnErrorJustIgnore()
 

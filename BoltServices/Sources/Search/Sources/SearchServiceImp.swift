@@ -69,11 +69,15 @@ final class SearchServiceImp: SearchService, LoggerProvider {
       .store(in: &cancellables)
   }
 
-  func searchIndex(forDocsetPath docsetPath: String, identifier: String) async -> DocsetSearchIndex {
+  func searchIndex(forDocsetPath docsetPath: String, identifier: String, isAppleAPIDocset: Bool) async -> DocsetSearchIndex {
     if let index = searchIndices[docsetPath] {
       return index
     }
-    let index = await DocsetSearchIndex(docsetPath: docsetPath, identifier: identifier)
+    let index = await DocsetSearchIndex(
+      docsetPath: docsetPath,
+      identifier: identifier,
+      isAppleAPIDocset: isAppleAPIDocset
+    )
     searchIndices[docsetPath] = index
     return index
   }

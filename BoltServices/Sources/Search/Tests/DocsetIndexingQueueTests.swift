@@ -53,7 +53,7 @@ final class DocsetIndexingQueueTests: XCTestCase {
 
     for idx in 0..<numberOfIndicesToQueue {
       let docsetPath = tmpDir.appendingPathComponent("Bash_\(idx).docset")
-      let index = await DocsetSearchIndex(docsetPath: docsetPath, identifier: "Bash_\(idx)")
+      let index = await DocsetSearchIndex(docsetPath: docsetPath, identifier: "Bash_\(idx)", isAppleAPIDocset: false)
       let expectation = XCTestExpectation(description: "index \(idx) completes")
       index.statusDriver
         .drive { status in

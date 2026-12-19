@@ -20,33 +20,10 @@ import Foundation
 /// Should not be processed with Swift `URL` due to unencoded angle brackets in fragments (`<dash_entry_*`).
 public struct DashAppleAPIEntryURL {
 
-  public enum LanguagePrefix: String, CaseIterable {
-    case objc = "lc"
-    case swift = "ls"
-    case data = "ld"
-  }
-
   public var requestKey: String?
   public var fragment: String?
 
   public static var scheme = "dash-apple-api"
-
-  public var docPath: String? {
-    guard let requestKey = requestKey else {
-      return nil
-    }
-    if let languagePrefix {
-      return String(requestKey.dropFirst(languagePrefix.rawValue.count))
-    }
-    return requestKey
-  }
-
-  public var languagePrefix: LanguagePrefix? {
-    if let requestKey {
-      return LanguagePrefix.allCases.first { requestKey.hasPrefix($0.rawValue) }
-    }
-    return nil
-  }
 
   public init(requestKey: String, fragment: String? = nil) {
     self.requestKey = requestKey
@@ -56,7 +33,7 @@ public struct DashAppleAPIEntryURL {
   public init?(string: String) {
     // dash-apple-api://load?request_key=...#...
     guard let match = string.wholeMatch(
-      of: #/dash-apple-api://load\?request_key=([^#]*)(?:#(.*))?/#
+      of: #/dash-apple-api://load\?request_key=([^#]+)(?:#(.*))?/#
     ) else {
       return nil
     }

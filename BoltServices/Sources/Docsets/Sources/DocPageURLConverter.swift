@@ -20,7 +20,7 @@ import FactoryKit
 
 public protocol DocPageURLConverter: AnyObject {
 
-  func url(forEntryPath entryPath: String, docsetUUID uuidString: String) -> URL?
+  func url(forEntryPath entryPath: String, docsetUUID uuidString: String, isAppleAPIDocset: Bool) -> URL?
 
   func pagePath(forURL url: URL) -> String?
 
@@ -34,23 +34,17 @@ public extension Container {
 
 final class DocPageURLConverterImp: DocPageURLConverter {
 
-  func url(forEntryPath entryPath: String, docsetUUID uuidString: String) -> URL? {
+  func url(forEntryPath entryPath: String, docsetUUID uuidString: String, isAppleAPIDocset: Bool) -> URL? {
     if let url = URL(string: entryPath), let scheme = url.scheme, !scheme.isEmpty {
-      if
-        let dashAppleAPIScheme = DashAppleAPIEntryURL(string: entryPath),
-        let docPath = dashAppleAPIScheme.docPath,
-        !docPath.isEmpty
-      {
-        let language = dashAppleAPIScheme.languagePrefix.flatMap { appleDocURLLanguage(fromLanguagePrefix: $0) } ?? ""
-        // FIXME: check if path and fragment are ensured to be non-encoded
-        return AppleDocURLScheme(
-          docsetUUID: uuidString,
-          path: docPath,
-          language: language,
-          fragment: dashAppleAPIScheme.fragment
-        ).url
-      }
       return url
+    } else if isAppleAPIDocset {
+      let (languagePrefix, pagePath) = AppleDocEntryPath.docsetPath(fromEntryPath: entryPath)
+      let language = languagePrefix.flatMap { appleDocURLLanguage(fromLanguagePrefix: $0) } ?? ""
+      return AppleDocURLScheme(
+        docsetUUID: uuidString,
+        pagePath: pagePath,
+        language: language
+      ).url
     } else if let docsetFileURL = DocsetFileURLScheme(docsetUUID: uuidString, pathFragment: entryPath).url {
       return docsetFileURL
     }
@@ -65,13 +59,19 @@ final class DocPageURLConverterImp: DocPageURLConverter {
       }
       return path
     } else if let appleDocScheme = AppleDocURLScheme(url: url) {
-      // FIXME: properly handle fragments and add related tests
-      return appleDocScheme.path(percentEncoded: false)
+      let languagePrefix = AppleDocEntryPath.LanguagePrefix.allCases.first {
+        appleDocURLLanguage(fromLanguagePrefix: $0) == appleDocScheme.language
+      }
+      var path = (languagePrefix?.rawValue ?? "") + appleDocScheme.path(percentEncoded: true)
+      if let fragment = appleDocScheme.fragment(percentEncoded: true) {
+        path += "#" + fragment
+      }
+      return path
     }
     return nil
   }
 
-  private func appleDocURLLanguage(fromLanguagePrefix languagePrefix: DashAppleAPIEntryURL.LanguagePrefix) -> String? {
+  private func appleDocURLLanguage(fromLanguagePrefix languagePrefix: AppleDocEntryPath.LanguagePrefix) -> String? {
     switch languagePrefix {
     case .objc:
       return "objc"

@@ -22,7 +22,7 @@ import BoltUtils
 
 package struct IndexDatabase: LoggerProvider {
 
-  package static let currentVersion: Int = 2
+  package static let currentVersion: Int = 3
 
   package static func createIndexInfoTable(_ db: Database) throws {
     try db.create(table: "metadata", ifNotExists: true) { table in

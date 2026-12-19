@@ -24,7 +24,7 @@ import BoltTypes
 @MainActor
 public protocol SearchService: AnyObject {
 
-  func searchIndex(forDocsetPath docsetPath: String, identifier: String) async -> DocsetSearchIndex
+  func searchIndex(forDocsetPath docsetPath: String, identifier: String, isAppleAPIDocset: Bool) async -> DocsetSearchIndex
   func searchIndex(forDocset docset: Docset) async -> DocsetSearchIndex
 
   func queueToCreateSearchIndex(_: DocsetSearchIndex) async

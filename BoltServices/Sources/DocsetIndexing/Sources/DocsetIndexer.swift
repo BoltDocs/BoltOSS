@@ -52,7 +52,8 @@ public final class DocsetIndexer: LoggerProvider {
 
         for try await progress in DocsetIndexerWorker.createSearchIndex(
           withDatabaseQueue: databaseQueue,
-          dsIndexQueue: dsIdxQueue
+          dsIndexQueue: dsIdxQueue,
+          isAppleAPIDocset: index.isAppleAPIDocset
         ) {
           Self.logger.debug("indexing - createSearchIndex: \(index), progress: \(progress)")
           index.statusRelay.accept(.indexing(progress: 0.2 * progress))

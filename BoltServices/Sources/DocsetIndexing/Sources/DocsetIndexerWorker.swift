@@ -50,7 +50,8 @@ struct DocsetIndexerWorker: LoggerProvider {
 
   static func createSearchIndex(
     withDatabaseQueue dbQueue: DatabaseQueue,
-    dsIndexQueue dsIdxQueue: DatabaseQueue
+    dsIndexQueue dsIdxQueue: DatabaseQueue,
+    isAppleAPIDocset: Bool
   ) -> AsyncThrowingStream<Double, Error> {
     return AsyncThrowingStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
       let token = CancellationToken()
@@ -67,18 +68,32 @@ struct DocsetIndexerWorker: LoggerProvider {
             let searchIndices = try DashIndex
               .order(literal: "\(literal: EntryType.sortingOrderCaseSQL(forColumn: "type")), LENGTH(name)")
               .fetchCursor(dsIdxDB)
+
             var currentCount = 0
+
             while let dashSearchIndex = try searchIndices.next() {
               try token.checkCancellation()
 
-              let (path, language) = stripLanguage(fromPath: dashSearchIndex.path)
+              let searchIndex: SearchIndex? = {
+                if isAppleAPIDocset {
+                  if let searchIndex = searchIndex(forDashAppleDocIndex: dashSearchIndex) {
+                    return searchIndex
+                  } else {
+                    Self.logger.warning("Unable to convert dash apple index to search index: \(String(describing: dashSearchIndex))")
+                    return nil
+                  }
+                } else {
+                  return SearchIndex(
+                    name: dashSearchIndex.name,
+                    type: dashSearchIndex.type,
+                    path: dashSearchIndex.path
+                  )
+                }
+              }()
 
-              let searchIndex = SearchIndex(
-                name: dashSearchIndex.name,
-                type: dashSearchIndex.type,
-                path: path,
-                language: language
-              )
+              guard let searchIndex else {
+                continue
+              }
 
               do {
                 try searchIndex.insert(db)
@@ -241,6 +256,29 @@ struct DocsetIndexerWorker: LoggerProvider {
         }
       }
     }
+  }
+
+  private static func searchIndex(forDashAppleDocIndex dashSearchIndex: DashIndex) -> SearchIndex? {
+    let (dashIndexPath, language) = stripLanguage(fromPath: dashSearchIndex.path)
+
+    guard
+      let dashAppleEntryURL = DashAppleAPIEntryURL(string: dashIndexPath),
+      let requestKey = dashAppleEntryURL.requestKey
+    else {
+      return nil
+    }
+
+    var path = requestKey
+    if let fragment = dashAppleEntryURL.fragment {
+      path += "#\(fragment)"
+    }
+
+    return SearchIndex(
+      name: dashSearchIndex.name,
+      type: dashSearchIndex.type,
+      path: path,
+      language: language
+    )
   }
 
   private static func stripLanguage(fromPath path: String) -> (path: String, language: String) {
