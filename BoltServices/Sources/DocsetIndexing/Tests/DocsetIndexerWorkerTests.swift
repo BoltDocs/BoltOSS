@@ -45,6 +45,30 @@ final class DocsetIndexerWorkerTests: XCTestCase {
     }
   }
 
+  func testCreateSearchIndexStripsEmptyFragment() async throws {
+    let dsIdxQueue = try await makeDashIndexDatabase(entryCount: 0)
+    try await dsIdxQueue.write { db in
+      try db.execute(
+        sql:
+          """
+          INSERT INTO searchindex (name, type, path) VALUES
+          ('EntryA', 'func', '/docs/entryA#<dash_entry_language=swift>'),
+          ('EntryB', 'func', '/docs/entryB#<dash_entry_language=occ>c#'),
+          ('EntryC', 'func', '/docs/entryC#');
+          """
+      )
+    }
+
+    let dbQueue = try DatabaseQueue()
+    for try await _ in DocsetIndexerWorker.createSearchIndex(withDatabaseQueue: dbQueue, dsIndexQueue: dsIdxQueue) { }
+
+    try await dbQueue.read { db in
+      let entries = try SearchIndex.order(Column("name")).fetchAll(db)
+      XCTAssertEqual(entries.map(\.language), ["swift", "occ", ""])
+      XCTAssertEqual(entries.map(\.path), ["/docs/entryA", "/docs/entryB#c#", "/docs/entryC#"])
+    }
+  }
+
   func testCreateQueryIndex() async throws {
     let dbQueue = try await makeSearchIndexDatabase(entryCount: 2)
 
