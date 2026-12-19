@@ -16,9 +16,9 @@
 
 import Foundation
 
-import BoltURLSchemes
-
-public struct DashAppleAPIURLScheme: URLScheme {
+/// Represents `dash-apple-api://` URLs stored as entry path in index.
+/// Should not be processed with Swift `URL` due to unencoded angle brackets in fragments (`<dash_entry_*`).
+public struct DashAppleAPIEntryURL {
 
   public enum LanguagePrefix: String, CaseIterable {
     case objc = "lc"
@@ -48,39 +48,20 @@ public struct DashAppleAPIURLScheme: URLScheme {
     return nil
   }
 
-  public var url: URL? {
-    var components = URLComponents()
-    components.scheme = Self.scheme
-    components.host = "load"
-    components.queryItems = [URLQueryItem(name: "request_key", value: requestKey)]
-    components.fragment = fragment
-    return components.url
-  }
-
   public init(requestKey: String, fragment: String? = nil) {
     self.requestKey = requestKey
     self.fragment = fragment
   }
 
-  public init?(url: URL) {
+  public init?(string: String) {
     // dash-apple-api://load?request_key=...#...
-    guard
-      let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
-      components.scheme == Self.scheme,
-      components.host == "load"
-    else {
+    guard let match = string.wholeMatch(
+      of: #/dash-apple-api://load\?request_key=([^#]*)(?:#(.*))?/#
+    ) else {
       return nil
     }
-    // swiftlint:disable:next trailing_closure
-    self.requestKey = components.queryItems?.first(where: { $0.name == "request_key" })?.value
-    self.fragment = components.fragment
-  }
-
-  public init?(urlString: String) {
-    guard let url = URL(string: urlString) else {
-      return nil
-    }
-    self.init(url: url)
+    requestKey = String(match.1)
+    fragment = match.2.map { String($0) }
   }
 
 }
