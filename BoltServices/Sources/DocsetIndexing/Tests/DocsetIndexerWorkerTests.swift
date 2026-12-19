@@ -29,19 +29,55 @@ final class DocsetIndexerWorkerTests: XCTestCase {
         sql:
           """
           INSERT INTO searchindex (name, type, path) VALUES
-          ('FunctionA', 'func', '/docs/functionA#<dash_entry_language=swift><dash_entry_name=A>anchor'),
+          ('FunctionA', 'func', '/docs/functionA#<dash_entry_name=A>anchor'),
           ('ClassB', 'class', '/docs/classB');
           """
       )
     }
 
     let dbQueue = try DatabaseQueue()
-    for try await _ in DocsetIndexerWorker.createSearchIndex(withDatabaseQueue: dbQueue, dsIndexQueue: dsIdxQueue) { }
+    for try await _ in DocsetIndexerWorker.createSearchIndex(
+      withDatabaseQueue: dbQueue,
+      dsIndexQueue: dsIdxQueue,
+      isAppleAPIDocset: false
+    ) { }
 
     try await dbQueue.read { db in
       let entries = try SearchIndex.order(Column("id")).fetchAll(db)
-      XCTAssertEqual(entries.map(\.language), ["swift", ""])
       XCTAssertEqual(entries.map(\.path), ["/docs/functionA#<dash_entry_name=A>anchor", "/docs/classB"])
+    }
+  }
+
+  func testCreateSearchIndexApple() async throws {
+    let dsIdxQueue = try await makeDashIndexDatabase(entryCount: 0)
+    try await dsIdxQueue.write { db in
+      try db.execute(
+        sql:
+          """
+          INSERT INTO searchindex (name, type, path) VALUES
+          ('UIViewController', 'Class', 'dash-apple-api://load?request_key=ls/documentation/uikit/uiviewcontroller#<dash_entry_language=swift><dash_entry_menuDescription=UIKit.UIViewController><dash_entry_name=UIViewController>'),
+          ('UIViewController', 'Class', 'dash-apple-api://load?request_key=lc/documentation/uikit/uiviewcontroller#<dash_entry_language=occ><dash_entry_menuDescription=UIKit.UIViewController><dash_entry_name=UIViewController>');
+          """
+      )
+    }
+
+    let dbQueue = try DatabaseQueue()
+    for try await _ in DocsetIndexerWorker.createSearchIndex(
+      withDatabaseQueue: dbQueue,
+      dsIndexQueue: dsIdxQueue,
+      isAppleAPIDocset: true
+    ) { }
+
+    try await dbQueue.read { db in
+      let entries = try SearchIndex.order(Column("id")).fetchAll(db)
+      XCTAssertEqual(entries.map(\.language), ["swift", "occ"])
+      XCTAssertEqual(
+        entries.map(\.path),
+        [
+          "ls/documentation/uikit/uiviewcontroller#<dash_entry_menuDescription=UIKit.UIViewController><dash_entry_name=UIViewController>",
+          "lc/documentation/uikit/uiviewcontroller#<dash_entry_menuDescription=UIKit.UIViewController><dash_entry_name=UIViewController>",
+        ]
+      )
     }
   }
 
@@ -52,20 +88,24 @@ final class DocsetIndexerWorkerTests: XCTestCase {
         sql:
           """
           INSERT INTO searchindex (name, type, path) VALUES
-          ('EntryA', 'func', '/docs/entryA#<dash_entry_language=swift>'),
-          ('EntryB', 'func', '/docs/entryB#<dash_entry_language=occ>c#'),
-          ('EntryC', 'func', '/docs/entryC#');
+          ('EntryA', 'func', 'dash-apple-api://load?request_key=ls/docs/entryA#<dash_entry_language=swift>'),
+          ('EntryB', 'func', 'dash-apple-api://load?request_key=lc/docs/entryB#<dash_entry_language=occ>c#'),
+          ('EntryC', 'func', 'dash-apple-api://load?request_key=ls/docs/entryC#');
           """
       )
     }
 
     let dbQueue = try DatabaseQueue()
-    for try await _ in DocsetIndexerWorker.createSearchIndex(withDatabaseQueue: dbQueue, dsIndexQueue: dsIdxQueue) { }
+    for try await _ in DocsetIndexerWorker.createSearchIndex(
+      withDatabaseQueue: dbQueue,
+      dsIndexQueue: dsIdxQueue,
+      isAppleAPIDocset: true
+    ) { }
 
     try await dbQueue.read { db in
       let entries = try SearchIndex.order(Column("name")).fetchAll(db)
       XCTAssertEqual(entries.map(\.language), ["swift", "occ", ""])
-      XCTAssertEqual(entries.map(\.path), ["/docs/entryA", "/docs/entryB#c#", "/docs/entryC#"])
+      XCTAssertEqual(entries.map(\.path), ["ls/docs/entryA", "lc/docs/entryB#c#", "ls/docs/entryC#"])
     }
   }
 
@@ -102,7 +142,11 @@ final class DocsetIndexerWorkerTests: XCTestCase {
     let progressReceived = XCTestExpectation(description: "received first progress")
     let task = Task {
       var signaled = false
-      for try await _ in DocsetIndexerWorker.createSearchIndex(withDatabaseQueue: dbQueue, dsIndexQueue: dsIdxQueue) where !signaled {
+      for try await _ in DocsetIndexerWorker.createSearchIndex(
+        withDatabaseQueue: dbQueue,
+        dsIndexQueue: dsIdxQueue,
+        isAppleAPIDocset: false
+      ) where !signaled {
         signaled = true
         progressReceived.fulfill()
       }

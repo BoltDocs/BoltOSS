@@ -47,7 +47,8 @@ struct BuildIndex: AsyncParsableCommand {
   func run() async throws {
     let index = await DocsetSearchIndex(
       docsetPath: docsetPath,
-      identifier: docsetURL.deletingPathExtension().lastPathComponent
+      identifier: docsetURL.deletingPathExtension().lastPathComponent,
+      isAppleAPIDocset: isAppleAPIDocset()
     )
     if DocsetIndexer.canCreateSearchIndex(for: index) {
       await DocsetIndexer.performIndex(forSearchIndex: index, contentlessQueryIndex: !storeQueryIndexContent)
@@ -63,6 +64,20 @@ struct BuildIndex: AsyncParsableCommand {
     default:
       throw ExitCode.failure
     }
+  }
+
+  private func isAppleAPIDocset() -> Bool {
+    let rawPlatformFamily: String? = {
+      let infoPlistURL = docsetURL.appending(path: "Contents/Info.plist")
+      do {
+        let infoDictionary = try NSDictionary(contentsOf: infoPlistURL, error: ())
+        return infoDictionary["DocSetPlatformFamily"] as? String
+      } catch {
+        Logger(label: "build-index").warning("Failed to read Info.plist at \(infoPlistURL), error: \(error)")
+      }
+      return nil
+    }()
+    return rawPlatformFamily == "apple"
   }
 
 }
