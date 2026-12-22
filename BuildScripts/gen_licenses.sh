@@ -7,6 +7,11 @@ if ! [ "${CONFIGURATION}" == "Release" ]; then
   exit
 fi
 
+if [ "${BOLT_SKIP_LICENSE_PLIST_GENERATION:-NO}" = "YES" ]; then
+  echo "Skipping third-party licenses generation"
+  exit 0
+fi
+
 BASEDIR=$(dirname $0)
 
 LICENSE_PLIST_PATH="$BASEDIR/../Thirdparty/LicensePlist"
