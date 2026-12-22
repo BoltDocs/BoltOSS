@@ -18,7 +18,7 @@ import Foundation
 
 /// - SeeAlso: https://github.com/microsoft/appcenter-sdk-apple/blob/5.0.4/AppCenter/AppCenter/Internals/Util/MSACUtility%2BEnvironment.m
 
-public enum RuntimeEnvironment {
+public enum RuntimeEnvironment: String {
 
   case appStore
   case testFlight
