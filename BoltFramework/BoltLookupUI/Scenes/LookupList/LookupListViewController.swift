@@ -28,10 +28,12 @@ import BoltRxSwift
 import BoltUIFoundation
 import BoltUtils
 
-final class LookupListViewController<ListViewModel: LookupListViewModel>: BaseViewController, UITableViewDelegate {
+final class LookupListViewController<ListViewModel: LookupListViewModel>: BaseViewController, UITableViewDelegate, UITableViewDataSource {
 
   private var sceneState: SceneState
   private var viewModel: ListViewModel
+
+  private var sections = [LookupListSection]()
 
   init(sceneState: SceneState, viewModel: ListViewModel) {
     self.sceneState = sceneState
@@ -156,17 +158,15 @@ final class LookupListViewController<ListViewModel: LookupListViewModel>: BaseVi
     .disposed(by: disposeBag)
 
     viewModel.results
-      .map { result -> [LookupListCellItem] in
-        if case let .success(items) = result {
-          return items
+      .map { result -> [LookupListSection] in
+        if case let .success(sections) = result {
+          return sections
         }
         return []
       }
-      .drive(tableView.rx.items(cellIdentifier: "EntryCell")) { _, reactor, cell in
-        guard let cell = cell as? EntryCell else {
-          return
-        }
-        cell.configure(forCellModel: reactor.viewModel)
+      .drive(with: self) { owner, sections in
+        owner.sections = sections
+        owner.tableView.reloadData()
       }
       .disposed(by: disposeBag)
 
@@ -188,8 +188,8 @@ final class LookupListViewController<ListViewModel: LookupListViewModel>: BaseVi
   }
 
   private func setupTableView() {
-    tableView.rx.setDelegate(self)
-      .disposed(by: disposeBag)
+    tableView.dataSource = self
+    tableView.delegate = self
 
     tableView.register(UINib(nibName: "EntryCell", bundle: .boltLookupUI), forCellReuseIdentifier: "EntryCell")
     tableView.contentInset = view.safeAreaInsets
@@ -208,15 +208,6 @@ final class LookupListViewController<ListViewModel: LookupListViewModel>: BaseVi
     tableView.snp.makeConstraints { make in
       make.edges.equalToSuperview()
     }
-
-    tableView.rx.itemSelected.subscribe(with: self) { owner, item in
-      owner.tableView.deselectRow(at: item, animated: true)
-    }
-    .disposed(by: disposeBag)
-
-    tableView.rx.modelSelected(LookupListCellItem.self)
-      .bind(to: viewModel.itemSelected)
-      .disposed(by: disposeBag)
   }
 
   private func setupLanguageMenu() {
@@ -248,10 +239,43 @@ final class LookupListViewController<ListViewModel: LookupListViewModel>: BaseVi
     )
   }
 
+  // MARK: - UITableViewDataSource
+
+  func numberOfSections(in tableView: UITableView) -> Int {
+    return sections.count
+  }
+
+  func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+    return sections[section].items.count
+  }
+
+  func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
+    if let title = sections[section].title, !title.isEmpty {
+      return title
+    }
+    return nil
+  }
+
+  func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+    let cell = tableView.dequeueReusableCell(withIdentifier: "EntryCell", for: indexPath)
+    guard let entryCell = cell as? EntryCell else {
+      fatalError("Unexpected cell type for LookupListViewController: \(self), cell: \(cell)")
+    }
+    let item = sections[indexPath.section].items[indexPath.row]
+    entryCell.configure(forCellModel: item.viewModel)
+    return cell
+  }
+
   // MARK: - UITableViewDelegate
 
   func tableView(_ tableView: UITableView, willSelectRowAt indexPath: IndexPath) -> IndexPath? {
     return navigationController?.transitionCoordinator == nil ? indexPath : nil
+  }
+
+  func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+    tableView.deselectRow(at: indexPath, animated: true)
+    let item = sections[indexPath.section].items[indexPath.row]
+    viewModel.itemSelected.accept(item)
   }
 
 }
@@ -292,10 +316,10 @@ private final class StubbedLookupListViewModel: LookupListViewModel {
 
   var showsLoadingIndicator = Driver.just(true)
 
-  lazy var results: Driver<Result<[LookupListCellItem], Error>> = {
-    switch entryItems {
-    case let .success(items):
-      return Driver.just(.success(items))
+  lazy var results: Driver<Result<[LookupListSection], Error>> = {
+    switch sections {
+    case let .success(sections):
+      return Driver.just(.success(sections))
     case let .failure(error):
       return Driver.just(.failure(error))
     }
@@ -305,10 +329,10 @@ private final class StubbedLookupListViewModel: LookupListViewModel {
 
   // MARK: - Properties
 
-  var entryItems: Result<[LookupListStubbedEntryItem], Error>
+  var sections: Result<[LookupListSection], Error>
 
-  init(entryItems: Result<[LookupListStubbedEntryItem], Error>) {
-    self.entryItems = entryItems
+  init(sections: Result<[LookupListSection], Error>) {
+    self.sections = sections
   }
 
   // MARK: - Actions
@@ -322,16 +346,19 @@ private final class StubbedLookupListViewModel: LookupListViewModel {
     rootViewController: LookupListViewController(
       sceneState: SceneState(),
       viewModel: StubbedLookupListViewModel(
-        entryItems: .success(
-          [LookupListStubbedEntryItem](
-            repeating: LookupListStubbedEntryItem(
-              entry: Entry(typeName: "Class", name: "MyClass", rawPath: "")
-            ),
-            // Keep all rows visible to avoid a layout loop
-            // when SnapshotPreviews expands the table view.
-            count: 5
-          )
-        )
+        sections: .success([
+          LookupListSection(
+            title: "Section Title",
+            items: [LookupListStubbedEntryItem](
+              repeating: LookupListStubbedEntryItem(
+                entry: Entry(typeName: "Class", name: "MyClass", rawPath: "")
+              ),
+              // Keep all rows visible to avoid a layout loop
+              // when SnapshotPreviews expands the table view.
+              count: 5
+            )
+          ),
+        ])
       )
     )
   )
@@ -342,7 +369,7 @@ private final class StubbedLookupListViewModel: LookupListViewModel {
     rootViewController: LookupListViewController(
       sceneState: SceneState(),
       viewModel: StubbedLookupListViewModel(
-        entryItems: .failure(StubbedError())
+        sections: .failure(StubbedError())
       )
     )
   )

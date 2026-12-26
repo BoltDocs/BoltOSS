@@ -17,6 +17,18 @@
 import RxCocoa
 import RxSwift
 
+struct LookupListSection {
+
+  let title: String?
+  let items: [LookupListCellItem]
+
+  init(title: String? = nil, items: [LookupListCellItem]) {
+    self.title = title
+    self.items = items
+  }
+
+}
+
 @MainActor
 protocol LookupListViewModel {
 
@@ -28,7 +40,7 @@ protocol LookupListViewModel {
 
   var showsLoadingIndicator: Driver<Bool> { get }
 
-  var results: Driver<Result<[LookupListCellItem], Error>> { get }
+  var results: Driver<Result<[LookupListSection], Error>> { get }
 
   var itemSelected: PublishRelay<LookupListCellItem> { get }
 
