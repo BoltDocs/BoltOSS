@@ -34,12 +34,12 @@ final class LookupTableOfContentsViewModel: LookupListViewModel, HasDisposeBag, 
 
   private let unfilteredResults = BehaviorRelay<Result<[Entry], Error>>(value: .success([]))
 
-  lazy var results: Driver<Result<[LookupListCellItem], Error>> = {
+  lazy var results: Driver<Result<[LookupListSection], Error>> = {
     Driver.combineLatest(
       unfilteredResults.asDriver(),
       routingState.searchQuery
     )
-    .map { [docset] results, searchQuery -> Result<[LookupListCellItem], Error> in
+    .map { [docset] results, searchQuery -> Result<[LookupListSection], Error> in
       switch results {
       case let .success(entries):
         let items = entries.filter {
@@ -51,7 +51,7 @@ final class LookupTableOfContentsViewModel: LookupListViewModel, HasDisposeBag, 
         .map { [docset] entry in
           return LookupListEntryItem(docset: docset, entry: entry)
         }
-        return .success(items)
+        return .success(items.isEmpty ? [] : [LookupListSection(items: items)])
       case let .failure(error):
         return .failure(error)
       }

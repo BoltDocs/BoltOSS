@@ -31,8 +31,8 @@ final class LookupTypeFilteringViewModel: LookupListViewModel {
 
   let itemSelected = PublishRelay<LookupListCellItem>()
 
-  private let _results = BehaviorRelay<Result<[LookupListCellItem], Error>>(value: .success([]))
-  lazy var results: Driver<Result<[LookupListCellItem], Error>> = { _results.asDriver() }()
+  private let _results = BehaviorRelay<Result<[LookupListSection], Error>>(value: .success([]))
+  lazy var results: Driver<Result<[LookupListSection], Error>> = { _results.asDriver() }()
 
   private let _title = BehaviorRelay<String>(value: "")
   lazy var title: Driver<String> = { _title.asDriver() }()
@@ -101,16 +101,17 @@ final class LookupTypeFilteringViewModel: LookupListViewModel {
     .filter { _, presentsLookupList, searchScope, _ in
       return presentsLookupList && searchScope == .types
     }
-    .flatMapLatest { [docset, searchService, type, activityIndicator] query, _, _, queryLanguage -> Observable<Result<[LookupListCellItem], Error>> in
+    .flatMapLatest { [docset, searchService, type, activityIndicator] query, _, _, queryLanguage -> Observable<Result<[LookupListSection], Error>> in
       if query.isEmpty {
         return Single<[Entry]>.create {
           let docsetSearchIndex = await searchService.searchIndex(forDocset: docset)
           return try await docsetSearchIndex.fetchAllEntries(forType: type, language: queryLanguage)
         }
-        .map { entries -> [LookupListCellItem] in
-          return entries.map { entry in
+        .map { entries -> [LookupListSection] in
+          let items = entries.map { entry in
             return LookupListEntryItem(docset: docset, entry: entry)
           }
+          return items.isEmpty ? [] : [LookupListSection(items: items)]
         }
         .asObservable()
         .mapToResult()
@@ -120,10 +121,11 @@ final class LookupTypeFilteringViewModel: LookupListViewModel {
           let docsetSearchIndex = await searchService.searchIndex(forDocset: docset)
           return try await docsetSearchIndex.fetchEntries(forQuery: query, type: type, language: queryLanguage)
         }
-        .map { entries -> [LookupListCellItem] in
-          return entries.map { entry in
+        .map { entries -> [LookupListSection] in
+          let items = entries.map { entry in
             return LookupListEntryItem(docset: docset, entry: entry)
           }
+          return items.isEmpty ? [] : [LookupListSection(items: items)]
         }
         .asObservable()
         .mapToResult()
