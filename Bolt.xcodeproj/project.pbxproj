@@ -83,6 +83,7 @@
 		6B11970E28C5107300E5F710 /* Manual */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Manual; path = Thirdparty/LicensePlist/Manual; sourceTree = "<group>"; };
 		6B1C87BC2F37627A00ECC414 /* Info_catalyst.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info_catalyst.plist; sourceTree = "<group>"; };
 		6B311D2C2BBE68E500A9756C /* BoltCombineExtensions */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = BoltCombineExtensions; sourceTree = "<group>"; };
+		6B3923D530E028A1003730FB /* .swiftlint_base.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = .swiftlint_base.yml; sourceTree = "<group>"; };
 		6B4B00EB2F715567002A156C /* BoltAppleDocumentation */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = BoltAppleDocumentation; sourceTree = "<group>"; };
 		6B593CBB2B6DEED20042E688 /* Main.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = Main.storyboard; sourceTree = "<group>"; };
 		6B7332492F3043C200D3B39D /* BoltAppKitBridgeRuntime.bundle */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BoltAppKitBridgeRuntime.bundle; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -208,6 +209,7 @@
 			children = (
 				6BE3738B28BA836000B18B0C /* BoltUnitTests.xctestplan */,
 				6BD4A11927A5602A007FC756 /* .swiftlint.yml */,
+				6B3923D530E028A1003730FB /* .swiftlint_base.yml */,
 				71EB39A227415E7200286761 /* license_plist.yml */,
 				6B11970E28C5107300E5F710 /* Manual */,
 				6B73D7942AEE7D1300CC98AB /* BuildScripts */,
