@@ -73,7 +73,7 @@ struct LookupSearchUnavailableView: View {
           configuration: BoltContentUnavailableViewConfiguration(
             image: BoltImageResource(named: "search-index-error", in: kFoundationBundle).platformImage!,
             imageSize: CGSize(width: 142, height: 142),
-            message: "Search isn't available because the index couldn't be created.".boltLocalized,
+            message: "Lookup-Unavailable-indexingFailedHint".boltLocalized,
             shouldDisplayIndicator: false,
             showsMessage: true,
             showsDetailButton: true,
@@ -83,7 +83,7 @@ struct LookupSearchUnavailableView: View {
           detailAction: {
             GlobalUI.presentAlertController(
               UIAlertController.alert(
-                withTitle: "Failed to Create Search Index",
+                withTitle: "Lookup-Unavailable-alertTitle".boltLocalized,
                 message: error.localizedDescription,
                 confirmAction: (UIKitLocalizations.ok, .default, nil)
               )
@@ -95,7 +95,7 @@ struct LookupSearchUnavailableView: View {
           configuration: BoltContentUnavailableViewConfiguration(
             image: BoltImageResource(named: "search-index", in: kFoundationBundle).platformImage!,
             imageSize: CGSize(width: 142, height: 142),
-            message: "Search will be available after indexing complete.".boltLocalized,
+            message: "Lookup-Unavailable-indexingHint".boltLocalized,
             shouldDisplayIndicator: false,
             showsMessage: true,
             showsDetailButton: false,
@@ -110,7 +110,7 @@ struct LookupSearchUnavailableView: View {
           HStack {
             ProgressView()
               .progressViewStyle(.circular)
-            Text("Waiting for other docsets to finish indexing…")
+            Text("Lookup-Unavailable-queuedToIndexHint".boltLocalized)
               .font(.caption)
               .foregroundStyle(.secondary)
           }
