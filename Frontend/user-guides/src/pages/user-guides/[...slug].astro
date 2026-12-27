@@ -3,7 +3,7 @@ import { type CollectionEntry, getCollection, render } from "astro:content";
 import ArticleLayout from "../../layouts/ArticleLayout.astro";
 
 export async function getStaticPaths() {
-  const guides = await getCollection("userGuides");
+  const guides = await getCollection("userGuides", ({ data }) => data.inApp);
   return guides.map((guide) => ({
     params: { slug: guide.id },
     props: guide,

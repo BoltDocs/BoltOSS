@@ -18,6 +18,8 @@ const userGuides = defineCollection({
       updatedDate: z.coerce.date().optional(),
       heroImage: image().optional(),
       draft: z.boolean().default(false),
+      inApp: z.boolean().default(false),
+      inAppAssets: z.array(z.string()).default([]),
     }),
 });
 
