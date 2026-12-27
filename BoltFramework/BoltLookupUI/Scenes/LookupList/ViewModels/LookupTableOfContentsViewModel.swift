@@ -106,19 +106,19 @@ final class LookupTableOfContentsViewModel: LookupListViewModel, HasDisposeBag, 
       .disposed(by: disposeBag)
 
     routingState.docPageCurrentURL.asObservable()
-      .flatMapLatest { [searchService, docset, activityIndicator] currentPageURL -> Observable<Result<[Entry], Error>> in
-        guard let currentPageURL = currentPageURL else {
+      .flatMapLatest { [weak self, isAppleAPIDocset] currentPageURL -> Observable<Result<[Entry], Error>> in
+        guard let self, let currentPageURL else {
           return Observable.just(.success([]))
         }
-        return Single<[Entry]>.create {
-          var basePath = currentPageURL.relativePath
-          if basePath.starts(with: "/") {
-            basePath.removeFirst()
+        return Single<[Entry]>.create { [weak self, isAppleAPIDocset] in
+          guard let self else {
+            return []
           }
-          let docsetSearchIndex = await searchService.searchIndex(forDocset: docset)
-          let entries = try await docsetSearchIndex.fetchEntries(forBasePath: basePath, language: nil)
-          Self.logger.debug("fetched \(entries.count) entries for basePath: \(basePath)")
-          return entries
+          if isAppleAPIDocset {
+            return try await fetchAppleTOCEntries(forPageURL: currentPageURL)
+          } else {
+            return try await fetchNormalTOCEntries(forPageURL: currentPageURL)
+          }
         }
         .asObservable()
         .mapToResult()
@@ -138,6 +138,22 @@ final class LookupTableOfContentsViewModel: LookupListViewModel, HasDisposeBag, 
 
   func onClickCancel() {
     routingState.dismissSearch()
+  }
+
+  nonisolated private func fetchNormalTOCEntries(forPageURL url: URL) async throws -> [Entry] {
+    var basePath = url.relativePath
+    if basePath.starts(with: "/") {
+      basePath.removeFirst()
+    }
+    let docsetSearchIndex = await searchService.searchIndex(forDocset: docset)
+    let entries = try await docsetSearchIndex.fetchEntries(forBasePath: basePath, language: nil)
+    Self.logger.debug("fetched \(entries.count) entries for basePath: \(basePath)")
+    return entries
+  }
+
+  nonisolated private func fetchAppleTOCEntries(forPageURL url: URL) async throws -> [Entry] {
+    // FIXME: to be implemented
+    return []
   }
 
 }
