@@ -151,6 +151,7 @@ final class LookupTableOfContentsViewModel: LookupListViewModel, HasDisposeBag, 
     return entries
   }
 
+  // swiftlint:disable:next async_without_await
   nonisolated private func fetchAppleTOCEntries(forPageURL url: URL) async throws -> [Entry] {
     // FIXME: to be implemented
     return []
