@@ -70,6 +70,8 @@ public struct DocsetInfo: Sendable {
         return name
       }
     }
+
+    public var isApple: Bool { rawValue == "apple" }
   }
 
   // - SeeAlso: dash-ios/DHUserRepo.mL308
@@ -175,7 +177,7 @@ public struct Docset: LibraryRecord, Sendable {
   public var indexPagePath: String? { docsetInfo.indexPagePath }
   public var keyword: DocsetInfo.Keyword { docsetInfo.keyword }
 
-  public var isAppleAPIDocset: Bool { docsetInfo.platformFamily.name == "apple" }
+  public var isAppleAPIDocset: Bool { docsetInfo.platformFamily.isApple }
 
   public init(
     installation: DocsetInstallation,
