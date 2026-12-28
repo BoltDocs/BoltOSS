@@ -96,6 +96,16 @@ public struct DocsetInfo: Sendable {
     }
   }
 
+  public struct AppleDocInfo: Sendable {
+    public let xcodeDocsVersion: String
+    public let usesBrotli: Bool
+
+    public init(xcodeDocsVersion: String, usesBrotli: Bool) {
+      self.xcodeDocsVersion = xcodeDocsVersion
+      self.usesBrotli = usesBrotli
+    }
+  }
+
   public let bundleIdentifier: String
   public let bundleVersion: String
   public let bundleDisplayName: String
@@ -115,6 +125,8 @@ public struct DocsetInfo: Sendable {
 
   public let keyword: Self.Keyword
 
+  public let appleDocInfo: AppleDocInfo?
+
   public init(
     bundleIdentifier: String,
     bundleVersion: String,
@@ -128,7 +140,8 @@ public struct DocsetInfo: Sendable {
     shouldBlockContents: Bool,
     declaredInStyle: Bool,
     indexPagePath: String?,
-    keyword: Keyword
+    keyword: Keyword,
+    appleDocInfo: AppleDocInfo?
   ) {
     self.bundleIdentifier = bundleIdentifier
     self.bundleVersion = bundleVersion
@@ -143,6 +156,7 @@ public struct DocsetInfo: Sendable {
     self.declaredInStyle = declaredInStyle
     self.indexPagePath = indexPagePath
     self.keyword = keyword
+    self.appleDocInfo = appleDocInfo
   }
 
 }

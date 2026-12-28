@@ -164,6 +164,16 @@ final class DocsetInfoProcessorImp: DocsetInfoProcessor, LoggerProvider {
 
     let keyword = DocsetInfo.Keyword(inAppSearch: docsetKeyword, pluginScheme: pluginSchemeKeyword, webSearch: webSearchKeyword)
 
+    let appleDocInfo: DocsetInfo.AppleDocInfo? = {
+      guard platformFamily.isApple else {
+        return nil
+      }
+      return DocsetInfo.AppleDocInfo(
+        xcodeDocsVersion: infoDict.getInfoValue(key: .xcodeDocsVersion, type: String.self) ?? "",
+        usesBrotli: infoDict.getInfoValue(key: .xcodeDocsUseBrotli, type: Bool.self) ?? true,
+      )
+    }()
+
     return DocsetInfo(
       bundleIdentifier: name,
       bundleVersion: infoVersion,
@@ -177,7 +187,8 @@ final class DocsetInfoProcessorImp: DocsetInfoProcessor, LoggerProvider {
       shouldBlockContents: blocksOnlineResources,
       declaredInStyle: declaredInStyle,
       indexPagePath: indexPagePath,
-      keyword: keyword
+      keyword: keyword,
+      appleDocInfo: appleDocInfo
     )
   }
 

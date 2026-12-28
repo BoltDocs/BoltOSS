@@ -29,28 +29,6 @@ import BoltUtils
 import FactoryKit
 import Logging
 
-private enum UnsupportedLocalDocsetPlatformFamily: String {
-
-  case manPages
-  case apple
-  case stackOverflowOnline = "soonline"
-  case stackOverflowOffline = "sooffline"
-
-  var displayName: String {
-    switch self {
-    case .manPages:
-      return "Man Pages"
-    case .apple:
-      return "Apple API References"
-    case .stackOverflowOnline:
-      return "Online Stack Overflow"
-    case .stackOverflowOffline:
-      return "Offline Stack Overflow"
-    }
-  }
-
-}
-
 private extension ErrorMessageEntity {
 
   static let importDocsetFailed = ErrorMessageEntity(description: "Failed to import docset")
@@ -74,6 +52,9 @@ private final class LibraryTransferViewModel: ObservableObject, LoggerProvider {
 
   @LazyInjected(\.localDocsetImporter)
   private var docsetImporter: LocalDocsetImporter
+
+  @LazyInjected(\.docsetSupportChecker)
+  private var docsetSupportChecker: DocsetSupportChecker
 
   @LazyInjected(\.appKitBridge)
   private var appKitBridge: AppKitBridgeProtocol?
@@ -139,23 +120,15 @@ private final class LibraryTransferViewModel: ObservableObject, LoggerProvider {
       return
     }
 
-    if RuntimeEnvironment.hidesUnfinishedFeatures, let unsupportedFamily = UnsupportedLocalDocsetPlatformFamily(
-      rawValue: docsetInfo.platformFamily.rawValue
-    ) {
-      GlobalUI.presentAlertController(
-        UIAlertController.alert(
-          withTitle: "Library-Transfer-UnsupportedDocsetAlert-title".boltLocalized,
-          message: "Library-Transfer-UnsupportedDocsetAlert-message".boltLocalized(unsupportedFamily.displayName),
-          confirmAction: (
-            UIKitLocalizations.ok,
-            UIAlertAction.Style.default,
-            { [weak self] in
-              self?.proceedInstallDocset(forItem: item, docsetPath: docsetPath, docsetInfo: docsetInfo)
-            }
-          ),
-          cancelAction: (UIKitLocalizations.cancel, nil)
-        )
-      )
+    let (isSupported, unsupportedReason) = docsetSupportChecker.isDocsetSupported(docsetInfo: docsetInfo)
+
+    if RuntimeEnvironment.hidesUnfinishedFeatures, !isSupported, let unsupportedReason {
+      UnsupportedDocsetAlert.present(
+        forReason: unsupportedReason,
+        docsetInfo: docsetInfo
+      ) { [weak self] in
+        self?.proceedInstallDocset(forItem: item, docsetPath: docsetPath, docsetInfo: docsetInfo)
+      }
     } else {
       proceedInstallDocset(forItem: item, docsetPath: docsetPath, docsetInfo: docsetInfo)
     }
