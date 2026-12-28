@@ -43,6 +43,7 @@ enum DocsetInfoKey: String, CaseIterable {
   case docsetKeyword = "DashDocSetKeyword"
   case pluginSchemeKeyword = "DashDocSetPluginKeyword"
   case webSearchKeyword = "DashWebSearchKeyword"
+  case stackOverflowKeyword = "DashStackOverflowKeyword"
 
   case declaredInStyle = "DashDocSetDeclaredInStyle"
   case doNotCheckOnlineResources = "DashDocSetDoNotCheckOnlineResources"
@@ -57,6 +58,9 @@ enum DocsetInfoKey: String, CaseIterable {
   case developmentRegion = "CFBundleDevelopmentRegion"
   case ftsEnabled = "DashDocSetDefaultFTSEnabled"
   case ftsNotSupported = "DashDocSetFTSNotSupported"
+
+  case xcodeDocsUseBrotli = "XcodeDocsUseBrotli"
+  case xcodeDocsVersion = "XcodeDocsVersion"
 
 }
 
