@@ -27,6 +27,7 @@ final class EntryCell: UITableViewCell {
   var itemModel: LookupListCellItem?
 
   @IBOutlet private weak var titleLabel: UILabel!
+  @IBOutlet private weak var subtitleLabel: UILabel!
   @IBOutlet private weak var docsetIconImageView: UIImageView!
   @IBOutlet private weak var typeIconImageView: UIImageView!
   @IBOutlet private weak var promptLabel: UILabel!
@@ -35,11 +36,13 @@ final class EntryCell: UITableViewCell {
     super.awakeFromNib()
 
     titleLabel.textColor = .label
+    subtitleLabel.textColor = .secondaryLabel
     promptLabel.textColor = .secondaryLabel
   }
 
   func configure(forCellModel cellModel: LookupListCellViewModel) {
     titleLabel.text = cellModel.name
+    subtitleLabel.text = cellModel.description
     promptLabel.text = cellModel.prompt
     if cellModel.shouldShowDisclosureIndicator {
       accessoryType = .disclosureIndicator
