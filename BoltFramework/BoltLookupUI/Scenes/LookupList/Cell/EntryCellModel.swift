@@ -24,6 +24,7 @@ import BoltUIFoundation
 
 struct LookupListCellViewModel {
   let name: String
+  let description: String
   let prompt: String?
   let shouldShowDisclosureIndicator: Bool
   let docsetIcon: UIImage?
@@ -45,6 +46,7 @@ struct LookupListDocsetItem: LookupListCellItem {
     self.docset = docset
     viewModel = LookupListCellViewModel(
       name: docset.displayName,
+      description: "",
       prompt: "\(docset.keyword.inAppSearch):",
       shouldShowDisclosureIndicator: true,
       docsetIcon: docset.iconImage.image,
@@ -67,6 +69,7 @@ struct LookupListEntryItem: LookupListCellItem {
     let type = entry.type ?? EntryType.unknown
     viewModel = LookupListCellViewModel(
       name: entry.name,
+      description: entry.entryPath.titleDescription ?? "",
       prompt: "",
       shouldShowDisclosureIndicator: false,
       docsetIcon: nil,
@@ -89,6 +92,7 @@ struct LookupListTypeItem: LookupListCellItem {
     let type = typeCountPair.type ?? EntryType.unknown
     viewModel = LookupListCellViewModel(
       name: type.plural,
+      description: "",
       prompt: String(typeCountPair.count),
       shouldShowDisclosureIndicator: true,
       docsetIcon: nil,

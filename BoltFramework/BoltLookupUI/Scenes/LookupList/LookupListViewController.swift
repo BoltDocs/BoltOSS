@@ -293,6 +293,7 @@ private struct LookupListStubbedEntryItem: LookupListCellItem {
     let type = entry.type ?? EntryType.unknown
     viewModel = LookupListCellViewModel(
       name: entry.name,
+      description: "",
       prompt: "",
       shouldShowDisclosureIndicator: false,
       docsetIcon: nil,

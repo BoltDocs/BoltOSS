@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="25408" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="25509" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
     <device id="retina6_1" orientation="portrait" appearance="light"/>
     <dependencies>
-        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25407"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25507"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <objects>
@@ -41,8 +41,14 @@
                         <nil key="textColor"/>
                         <nil key="highlightedColor"/>
                     </label>
-                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="249" verticalHuggingPriority="251" horizontalCompressionResistancePriority="250" text="Label" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="VoG-fC-CjY">
-                        <rect key="frame" x="72" y="22.5" width="41.5" height="19.5"/>
+                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Subtitle" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Lb1-xd-y0b">
+                        <rect key="frame" x="113.5" y="24" width="50" height="17"/>
+                        <fontDescription key="fontDescription" type="system" pointSize="14"/>
+                        <nil key="textColor"/>
+                        <nil key="highlightedColor"/>
+                    </label>
+                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="249" verticalHuggingPriority="251" horizontalCompressionResistancePriority="250" text="Title" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="VoG-fC-CjY">
+                        <rect key="frame" x="72" y="22.5" width="33.5" height="19.5"/>
                         <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="16"/>
                         <nil key="textColor"/>
                         <nil key="highlightedColor"/>
@@ -50,12 +56,14 @@
                 </subviews>
                 <constraints>
                     <constraint firstItem="pgx-ye-yqU" firstAttribute="centerY" secondItem="KDa-XK-Gqx" secondAttribute="centerY" id="4V9-BG-AqR"/>
+                    <constraint firstItem="pgx-ye-yqU" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="Lb1-xd-y0b" secondAttribute="trailing" constant="8" id="4V9-jf-pfd"/>
                     <constraint firstItem="VoG-fC-CjY" firstAttribute="centerY" secondItem="KDa-XK-Gqx" secondAttribute="centerY" id="HZL-PZ-Kbd"/>
-                    <constraint firstItem="pgx-ye-yqU" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="VoG-fC-CjY" secondAttribute="trailingMargin" constant="8" id="Lvl-fQ-O5K"/>
                     <constraint firstItem="VoG-fC-CjY" firstAttribute="leading" secondItem="u9r-jc-70J" secondAttribute="trailing" constant="12" id="U0S-ts-lbm"/>
+                    <constraint firstItem="Lb1-xd-y0b" firstAttribute="firstBaseline" secondItem="VoG-fC-CjY" secondAttribute="firstBaseline" id="Uzr-UF-7UW"/>
                     <constraint firstAttribute="trailing" secondItem="pgx-ye-yqU" secondAttribute="trailing" constant="20" id="iQp-ZG-5wK"/>
                     <constraint firstItem="u9r-jc-70J" firstAttribute="leading" secondItem="KDa-XK-Gqx" secondAttribute="leading" constant="20" id="s8G-m8-hdk"/>
                     <constraint firstItem="u9r-jc-70J" firstAttribute="centerY" secondItem="KDa-XK-Gqx" secondAttribute="centerY" id="sfx-nt-nGn"/>
+                    <constraint firstItem="Lb1-xd-y0b" firstAttribute="leading" secondItem="VoG-fC-CjY" secondAttribute="trailing" constant="8" id="uTr-WU-6qy"/>
                 </constraints>
                 <edgeInsets key="layoutMargins" top="0.0" left="12" bottom="0.0" right="12"/>
             </tableViewCellContentView>
@@ -63,6 +71,7 @@
             <connections>
                 <outlet property="docsetIconImageView" destination="szJ-j3-ycC" id="azY-JH-7af"/>
                 <outlet property="promptLabel" destination="pgx-ye-yqU" id="RnR-dV-STs"/>
+                <outlet property="subtitleLabel" destination="Lb1-xd-y0b" id="OM2-P3-A0e"/>
                 <outlet property="titleLabel" destination="VoG-fC-CjY" id="k9F-s7-Y4t"/>
                 <outlet property="typeIconImageView" destination="GXB-qu-YyD" id="kVN-OX-mrt"/>
             </connections>
