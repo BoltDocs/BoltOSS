@@ -105,7 +105,7 @@ final class LookupTypeFilteringViewModel: LookupListViewModel {
       if query.isEmpty {
         return Single<[Entry]>.create {
           let docsetSearchIndex = await searchService.searchIndex(forDocset: docset)
-          return try await docsetSearchIndex.fetchAllEntries(forType: type, language: queryLanguage)
+          return try await docsetSearchIndex.fetchAllEntries(forType: type, language: queryLanguage, sorted: true)
         }
         .map { entries -> [LookupListSection] in
           let items = entries.map { entry in

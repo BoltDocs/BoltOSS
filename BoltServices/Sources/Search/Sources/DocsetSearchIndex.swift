@@ -26,11 +26,11 @@ public extension DocsetSearchIndex {
     return try await DocsetSearcher.typeList(forIndexDBQueue: dbQueue, language: language)
   }
 
-  func fetchAllEntries(forType type: EntryType?, language: EntryLanguage?) async throws -> [Entry] {
+  func fetchAllEntries(forType type: EntryType?, language: EntryLanguage?, sorted: Bool) async throws -> [Entry] {
     guard let dbQueue = indexDBQueue else {
       throw DocsetSearchIndexError.noDatabaseQueue
     }
-    return try await DocsetSearcher.allEntries(forIndexDBQueue: dbQueue, type: type, language: language)
+    return try await DocsetSearcher.allEntries(forIndexDBQueue: dbQueue, type: type, language: language, sorted: sorted)
   }
 
   func fetchEntries(
