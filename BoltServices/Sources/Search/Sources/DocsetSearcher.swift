@@ -62,13 +62,17 @@ struct DocsetSearcher: LoggerProvider {
   static func allEntries(
     forIndexDBQueue dbQueue: DatabaseQueue,
     type: EntryType?,
-    language: EntryLanguage?
+    language: EntryLanguage?,
+    sorted: Bool
   ) async throws -> [Entry] {
     return try await withCheckedThrowingContinuation { continuation in
       do {
         try dbQueue.read { db in
-          let perfectRequest = SearchIndex.fetchAll(type: type, entryLanguage: language)
-          let entries = try fetchEntries(forDB: db, request: perfectRequest)
+          var fetchAllRequest = SearchIndex.fetchAll(type: type, entryLanguage: language)
+          if sorted {
+            fetchAllRequest = fetchAllRequest.order(Column("name").collating(.caseInsensitiveCompare))
+          }
+          let entries = try fetchEntries(forDB: db, request: fetchAllRequest)
           continuation.resume(returning: entries)
         }
       } catch {
