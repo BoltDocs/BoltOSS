@@ -27,11 +27,14 @@ public final class AppleAPIDocumentationLoader {
 
   enum Error: LocalizedError {
 
+    case infoPlistOpenFailed(_ path: String)
     case indexEntryNotFound(_ requestKey: String)
     case cacheEntryNotFound(_ uuid: String)
 
     var errorDescription: String? {
       switch self {
+      case let .infoPlistOpenFailed(path):
+        return "Failed to open Info.plist at path: \(path)"
       case let .indexEntryNotFound(requestKey):
         return "Index entry not found for requestKey: \(requestKey)"
       case let .cacheEntryNotFound(uuid):
@@ -57,6 +60,13 @@ public final class AppleAPIDocumentationLoader {
     let docsetPath = LocalFileSystem.docsetsAbsolutePath
       .appendingPathComponent(docsetUUID)
       .appendingPathComponent(scheme.docsetFileName)
+
+    guard let infoDictionary = LibraryDocsetsFileSystemBridge.infoDictionary(forDocsetPath: docsetPath) else {
+      let infoPlistPath = LibraryDocsetsFileSystemBridge.infoPlistPath(forDocsetPath: docsetPath)
+      throw Error.infoPlistOpenFailed(infoPlistPath)
+    }
+
+    let isBrotliCompressed = infoDictionary.getInfoValue(key: .xcodeDocsUseBrotli, type: Bool.self) ?? true
 
     let resourcesPath = docsetPath.appendingPathComponent("Contents/Resources")
 
@@ -97,12 +107,19 @@ public final class AppleAPIDocumentationLoader {
       throw Error.cacheEntryNotFound(hashedPath)
     }
 
+    let compressionAlgorithm: AppleDocFileSystem.CompressionAlgorithm = {
+      if cacheData.isCompressed {
+        return isBrotliCompressed ? .brotli : .lzfse
+      }
+      return .uncompressed
+    }()
+
     if let data = cacheData.data {
       return try AppleDocFileSystem.documentationData(
         forData: data,
         offset: cacheRef.offset,
         length: cacheRef.length,
-        isCompressed: cacheData.isCompressed
+        compressionAlgorithm: compressionAlgorithm
       )
     } else {
       return try AppleDocFileSystem.documentationData(
@@ -110,7 +127,7 @@ public final class AppleAPIDocumentationLoader {
         fileID: cacheRef.dataId,
         offset: cacheRef.offset,
         length: cacheRef.length,
-        isCompressed: cacheData.isCompressed
+        compressionAlgorithm: compressionAlgorithm
       )
     }
   }

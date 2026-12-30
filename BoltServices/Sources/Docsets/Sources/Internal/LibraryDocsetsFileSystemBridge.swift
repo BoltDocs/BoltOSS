@@ -69,11 +69,11 @@ package struct LibraryDocsetsFileSystemBridge: LoggerProvider {
     return nil
   }
 
-  static func infoPlistPath(forDocsetPath docsetPath: String) -> String {
+  package static func infoPlistPath(forDocsetPath docsetPath: String) -> String {
     return docsetPath.appendingPathComponent("Contents").appendingPathComponent("Info.plist")
   }
 
-  static func infoDictionary(forDocsetPath docsetPath: String) -> InfoDictionary? {
+  package static func infoDictionary(forDocsetPath docsetPath: String) -> InfoDictionary? {
     let infoPlistPath = infoPlistPath(forDocsetPath: docsetPath)
     let infoPlistURL = URL(filePath: infoPlistPath)
 

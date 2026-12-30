@@ -22,7 +22,7 @@ import BoltUtils
 
 import FactoryKit
 
-enum DocsetInfoKey: String, CaseIterable {
+package enum DocsetInfoKey: String, CaseIterable {
 
   case bundleIdentifier = "CFBundleIdentifier"
   case bundleName = "CFBundleName"
@@ -194,7 +194,7 @@ final class DocsetInfoProcessorImp: DocsetInfoProcessor, LoggerProvider {
 
 }
 
-extension Dictionary where Key == String {
+package extension Dictionary where Key == String {
 
   func getInfoValue<T>(key: DocsetInfoKey, type: T.Type) -> T? {
     guard let value = self[key.rawValue] as? T else {
