@@ -23,7 +23,7 @@ import BoltUtils
 
 import GRDB
 
-final class AppleAPIDocumentationLoader {
+public final class AppleAPIDocumentationLoader {
 
   enum Error: LocalizedError {
 
@@ -41,7 +41,7 @@ final class AppleAPIDocumentationLoader {
 
   }
 
-  static func loadAppleDocumentationContent(
+  public static func loadAppleDocumentationContent(
     scheme: AppleDocURLScheme,
     language: SourceLanguage
   ) async throws -> Data? {

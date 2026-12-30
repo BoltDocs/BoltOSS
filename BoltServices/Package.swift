@@ -22,6 +22,7 @@ import PackageDescription
 
 let products: [Product] = [
   .library(name: "BoltServices", targets: ["BoltServices"]),
+  .library(name: "BoltAppleDocset", targets: ["BoltAppleDocset"]),
   .library(name: "BoltDocsetIndexing", targets: ["BoltDocsetIndexing"]),
 ]
 
@@ -52,6 +53,16 @@ struct Dependencies {
 // all modules imported explicitly should be contained in `dependencies`
 
 let moduleTargets: [Target] = [
+  .target(
+    name: "BoltAppleDocset",
+    dependencies: [Dependencies.GRDB, "BoltAppleDocumentation", "BoltDocsets", "BoltTypes", "BoltUtils"],
+    path: "./Sources/AppleDocset/Sources",
+    swiftSettings: [
+      .unsafeFlags(["-warn-soft-deprecated"]),
+      .enableUpcomingFeature("MemberImportVisibility"),
+      .swiftLanguageMode(.v5),
+    ]
+  ),
   .target(
     name: "BoltArchives",
     dependencies: [Dependencies.GRDB, Dependencies.GzipSwift, Dependencies.UUIDShortener, "BoltCombineExtensions", "SWCompressionTAR", "BoltTypes", "BoltUtils"],
@@ -186,6 +197,7 @@ let moduleTargets: [Target] = [
     name: "BoltServices",
     dependencies: [
       "BoltUtils",
+      "BoltAppleDocset",
       "BoltArchives",
       "BoltDatabase",
       "BoltDocsetIndexing",
@@ -331,6 +343,7 @@ let testTargets: [Target] = [
 ]
 
 let dependencies: [Package.Dependency] = [
+  .package(path: "../BoltAppleDocumentation"),
   .package(name: "BoltUtils", path: "../BoltUtils"),
   .package(name: "BoltCombineExtensions", path: "../BoltCombineExtensions"),
   .package(name: "BoltRxSwift", path: "../BoltRxSwift"),

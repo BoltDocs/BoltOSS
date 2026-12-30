@@ -20,7 +20,7 @@ import WebKit
 import IssueReporting
 import Logging
 
-import BoltAppleDocumentation
+import BoltAppleDocset
 import BoltBrowserUIResources
 import BoltDocsets
 import BoltURLSchemes

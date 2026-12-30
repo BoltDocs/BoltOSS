@@ -34,7 +34,7 @@ let libraryTargets: [Target] = [
     name: "BoltBrowserUI",
     dependencies: [
       "SnapKit",
-      "BoltAppleDocumentation",
+      .product(name: "BoltAppleDocset", package: "BoltServices"),
       "BoltBrowserUIResources",
       "BoltModuleExports",
       "BoltServices",
@@ -300,7 +300,6 @@ let package = Package(
     .package(url: "https://github.com/stleamist/BetterSafariView.git", exact: "2.4.2"),
     .package(url: "https://github.com/wxxsw/GSMessages.git", revision: "88d895a"),
     .package(url: "https://github.com/BoltDocs/RoutableNavigation.git", revision: "9a2507d"),
-    .package(path: "../BoltAppleDocumentation"),
     .package(path: "../BoltRxSwift"),
     .package(path: "../BoltLocalizations"),
     .package(path: "../BoltServices"),
