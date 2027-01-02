@@ -32,7 +32,7 @@ final class LookupTableOfContentsViewModel: LookupListViewModel, HasDisposeBag, 
 
   let itemSelected = PublishRelay<LookupListCellItem>()
 
-  private let unfilteredResults = BehaviorRelay<Result<[Entry], Error>>(value: .success([]))
+  private let unfilteredResults = BehaviorRelay<Result<[TableOfContentsSection], Error>>(value: .success([]))
 
   lazy var results: Driver<Result<[LookupListSection], Error>> = {
     Driver.combineLatest(
@@ -41,17 +41,26 @@ final class LookupTableOfContentsViewModel: LookupListViewModel, HasDisposeBag, 
     )
     .map { [docset] results, searchQuery -> Result<[LookupListSection], Error> in
       switch results {
-      case let .success(entries):
-        let items = entries.filter {
-          guard !searchQuery.isEmpty else {
-            return true
+      case let .success(sections):
+        let listSections = sections.compactMap { section -> TableOfContentsSection? in
+          let filteredEntries = section.entries.filter {
+            guard !searchQuery.isEmpty else {
+              return true
+            }
+            return $0.name.contains(searchQuery)
           }
-          return $0.name.contains(searchQuery)
+          if section.title == nil && filteredEntries.isEmpty {
+            return nil
+          }
+          return TableOfContentsSection(title: section.title, entries: filteredEntries)
         }
-        .map { [docset] entry in
-          return LookupListEntryItem(docset: docset, entry: entry)
+        .map { section -> LookupListSection in
+          let items = section.entries.map { entry in
+            return LookupListEntryItem(docset: docset, entry: entry)
+          }
+          return LookupListSection(title: section.title, items: items)
         }
-        return .success(items.isEmpty ? [] : [LookupListSection(items: items)])
+        return .success(listSections)
       case let .failure(error):
         return .failure(error)
       }
@@ -106,11 +115,11 @@ final class LookupTableOfContentsViewModel: LookupListViewModel, HasDisposeBag, 
       .disposed(by: disposeBag)
 
     routingState.docPageCurrentURL.asObservable()
-      .flatMapLatest { [weak self, isAppleAPIDocset] currentPageURL -> Observable<Result<[Entry], Error>> in
+      .flatMapLatest { [weak self, isAppleAPIDocset] currentPageURL -> Observable<Result<[TableOfContentsSection], Error>> in
         guard let self, let currentPageURL else {
           return Observable.just(.success([]))
         }
-        return Single<[Entry]>.create { [weak self, isAppleAPIDocset] in
+        return Single<[TableOfContentsSection]>.create { [weak self, isAppleAPIDocset] in
           guard let self else {
             return []
           }
@@ -126,8 +135,10 @@ final class LookupTableOfContentsViewModel: LookupListViewModel, HasDisposeBag, 
       }
       .subscribe(with: self) { owner, results in
         switch results {
-        case let .success(entries):
-          owner.routingState.updateHasTableOfContents(!entries.isEmpty)
+        case let .success(sections):
+          owner.routingState.updateHasTableOfContents(
+            sections.contains { $0.title != nil || !$0.entries.isEmpty }
+          )
         case .failure:
           owner.routingState.updateHasTableOfContents(false)
         }
@@ -140,7 +151,7 @@ final class LookupTableOfContentsViewModel: LookupListViewModel, HasDisposeBag, 
     routingState.dismissSearch()
   }
 
-  nonisolated private func fetchNormalTOCEntries(forPageURL url: URL) async throws -> [Entry] {
+  nonisolated private func fetchNormalTOCEntries(forPageURL url: URL) async throws -> [TableOfContentsSection] {
     var basePath = url.relativePath
     if basePath.starts(with: "/") {
       basePath.removeFirst()
@@ -148,11 +159,11 @@ final class LookupTableOfContentsViewModel: LookupListViewModel, HasDisposeBag, 
     let docsetSearchIndex = await searchService.searchIndex(forDocset: docset)
     let entries = try await docsetSearchIndex.fetchEntries(forBasePath: basePath, language: nil)
     Self.logger.debug("fetched \(entries.count) entries for basePath: \(basePath)")
-    return entries
+    return entries.isEmpty ? [] : [TableOfContentsSection(entries: entries)]
   }
 
   // swiftlint:disable:next async_without_await
-  nonisolated private func fetchAppleTOCEntries(forPageURL url: URL) async throws -> [Entry] {
+  nonisolated private func fetchAppleTOCEntries(forPageURL url: URL) async throws -> [TableOfContentsSection] {
     // FIXME: to be implemented
     return []
   }
